@@ -1,0 +1,2974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura Luxury Real Estate | Admin Panel</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        /* === CSS VARIABLES & THEMING === */
+        :root {
+            /* Luxury Color Palette */
+            --gold: #C9A646;
+            --gold-hover: #D4B65B;
+            --gold-light: rgba(201, 166, 70, 0.1);
+            
+            /* Light Theme */
+            --bg-light: #F9F9F9;
+            --surface-light: #FFFFFF;
+            --text-light: #111111;
+            --text-muted-light: #666666;
+            --border-light: #E5E5E5;
+            --sidebar-light: #0B0B0B;
+            --sidebar-text-light: #FFFFFF;
+            
+            /* Dark Theme */
+            --bg-dark: #0B0B0B;
+            --surface-dark: #161616;
+            --text-dark: #F4F4F4;
+            --text-muted-dark: #999999;
+            --border-dark: #2A2A2A;
+            --sidebar-dark: #000000;
+            --sidebar-text-dark: #FFFFFF;
+
+            /* Active Theme Variables (Defaults to Light) */
+            --bg-color: var(--bg-light);
+            --surface-color: var(--surface-light);
+            --text-color: var(--text-light);
+            --text-muted: var(--text-muted-light);
+            --border-color: var(--border-light);
+            --sidebar-bg: var(--sidebar-light);
+            --sidebar-text: var(--sidebar-text-light);
+
+            /* Typography */
+            --font-heading: 'Cinzel', serif;
+            --font-body: 'Montserrat', sans-serif;
+
+            /* Layout */
+            --sidebar-width: 260px;
+            --sidebar-collapsed-width: 80px;
+            --header-height: 70px;
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            --shadow-hover: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        body.dark-mode {
+            --bg-color: var(--bg-dark);
+            --surface-color: var(--surface-dark);
+            --text-color: var(--text-dark);
+            --text-muted: var(--text-muted-dark);
+            --border-color: var(--border-dark);
+            --sidebar-bg: var(--sidebar-dark);
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            --shadow-hover: 0 10px 30px rgba(0, 0, 0, 0.8);
+        }
+
+        /* === RESET & BASE === */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: var(--font-heading);
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+        img { max-width: 100%; height: auto; display: block; }
+
+        /* === LAYOUT === */
+        .app-container {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* === SIDEBAR === */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--sidebar-bg);
+            color: var(--sidebar-text);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+            z-index: 100;
+            flex-shrink: 0;
+        }
+
+        .sidebar.collapsed {
+            width: var(--sidebar-collapsed-width);
+        }
+
+        .brand {
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            color: var(--gold);
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .sidebar.collapsed .brand-text { display: none; }
+        .brand i { margin-right: 12px; font-size: 1.8rem; }
+        .sidebar.collapsed .brand i { margin-right: 0; margin-left: 4px; }
+
+        .nav-menu {
+            flex: 1;
+            padding: 20px 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .nav-menu::-webkit-scrollbar { width: 4px; }
+        .nav-menu::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); }
+
+        .nav-item {
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            color: #A0A0A0;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            color: var(--gold);
+            background: rgba(255,255,255,0.05);
+            border-left-color: var(--gold);
+        }
+
+        .nav-item i {
+            font-size: 1.4rem;
+            margin-right: 16px;
+            min-width: 24px;
+        }
+
+        .sidebar.collapsed .nav-text { display: none; }
+        .sidebar.collapsed .nav-item { padding: 12px 24px; justify-content: flex-start; }
+
+        /* === MAIN CONTENT === */
+        .main-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* === HEADER === */
+        .header {
+            height: var(--header-height);
+            background-color: var(--surface-color);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            transition: var(--transition);
+            z-index: 10;
+        }
+
+        .header-left { display: flex; align-items: center; gap: 20px; }
+        
+        .menu-toggle {
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: var(--text-color);
+            background: none;
+            border: none;
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 30px;
+            padding: 6px 16px;
+            width: 300px;
+            transition: var(--transition);
+        }
+
+        .search-bar:focus-within {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 2px var(--gold-light);
+        }
+
+        .search-bar input {
+            border: none;
+            background: transparent;
+            outline: none;
+            color: var(--text-color);
+            padding: 4px 8px;
+            width: 100%;
+            font-family: var(--font-body);
+        }
+
+        .header-right { display: flex; align-items: center; gap: 20px; }
+
+        .icon-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+        }
+        
+        .icon-btn:hover { color: var(--gold); }
+
+        .profile-menu { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .profile-img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); }
+        .profile-info { display: flex; flex-direction: column; }
+        .profile-name { font-size: 0.9rem; font-weight: 600; color: var(--text-color); }
+        .profile-role { font-size: 0.75rem; color: var(--gold); }
+
+        /* === CONTENT AREA === */
+        .content-area {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .page-section {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+        
+        .page-section.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .page-title { font-size: 1.8rem; }
+
+        /* === UI COMPONENTS === */
+        .btn {
+            padding: 10px 20px;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-body);
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .btn-gold {
+            background-color: var(--gold);
+            color: #fff;
+        }
+        .btn-gold:hover { background-color: var(--gold-hover); transform: translateY(-2px); box-shadow: var(--shadow); }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+        }
+        .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+        
+        .btn-danger { background-color: #ef4444; color: white; }
+        .btn-danger:hover { background-color: #dc2626; }
+
+        .card {
+            background-color: var(--surface-color);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .card:hover { box-shadow: var(--shadow-hover); }
+
+        /* === DASHBOARD === */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--gold-light);
+            color: var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+        }
+
+        .stat-details h3 { font-size: 2rem; margin-bottom: 4px; font-family: var(--font-body); }
+        .stat-details p { color: var(--text-muted); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        .recent-activity-list { margin-top: 20px; }
+        .activity-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .activity-item:last-child { border-bottom: none; }
+        .activity-icon {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: var(--bg-color);
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-color); border: 1px solid var(--border-color);
+        }
+        .activity-content h4 { font-size: 0.95rem; font-family: var(--font-body); }
+        .activity-content p { font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; }
+        .activity-time { font-size: 0.8rem; color: var(--gold); margin-left: auto; }
+
+        /* === TABLES === */
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            background: var(--surface-color);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            background-color: var(--bg-color);
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover { background-color: var(--bg-color); }
+
+        .td-image img { width: 60px; height: 45px; border-radius: 4px; object-fit: cover; }
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .status-ready { background: #dcfce7; color: #166534; }
+        .status-offplan { background: #fef08a; color: #854d0e; }
+        .status-sold { background: #fee2e2; color: #991b1b; }
+        
+        body.dark-mode .status-ready { background: rgba(22, 101, 52, 0.3); color: #4ade80; }
+        body.dark-mode .status-offplan { background: rgba(133, 77, 14, 0.3); color: #facc15; }
+        body.dark-mode .status-sold { background: rgba(153, 27, 27, 0.3); color: #f87171; }
+
+        .action-btns { display: flex; gap: 10px; }
+        .action-btn { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-muted); transition: var(--transition); }
+        .action-btn.edit:hover { color: var(--gold); }
+        .action-btn.delete:hover { color: #ef4444; }
+
+        /* === GRIDS (Locations/Developers/Agents) === */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .item-card {
+            background: var(--surface-color);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+        .item-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-5px); }
+        
+        .item-card-img { width: 100%; height: 180px; object-fit: cover; }
+        .item-card-content { padding: 20px; }
+        .item-card-title { font-size: 1.2rem; margin-bottom: 8px; }
+        .item-card-meta { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px; }
+        .item-card-actions { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 16px; }
+
+        /* === MODALS === */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+
+        .modal-container {
+            background: var(--surface-color);
+            width: 90%;
+            max-width: 600px;
+            border-radius: var(--radius-md);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            transform: translateY(20px);
+            transition: var(--transition);
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-overlay.active .modal-container { transform: translateY(0); }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-close {
+            background: none; border: none; font-size: 1.5rem; color: var(--text-muted);
+            cursor: pointer; transition: var(--transition);
+        }
+        .modal-close:hover { color: var(--text-color); }
+
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .modal-footer {
+            padding: 20px 24px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        /* === FORMS === */
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; margin-bottom: 8px; font-weight: 500; font-size: 0.9rem; }
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-body);
+            transition: var(--transition);
+        }
+        .form-control:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold-light); }
+        textarea.form-control { resize: vertical; min-height: 100px; }
+        select.form-control { appearance: none; background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23666666%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E"); background-repeat: no-repeat; background-position: right 16px top 50%; background-size: 12px auto; }
+        
+        .image-preview-container {
+            width: 100%; height: 150px; border: 2px dashed var(--border-color);
+            border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center;
+            overflow: hidden; position: relative; cursor: pointer; transition: var(--transition);
+        }
+        .image-preview-container:hover { border-color: var(--gold); }
+        .image-preview-img { width: 100%; height: 100%; object-fit: cover; display: none; }
+        .image-preview-text { color: var(--text-muted); text-align: center; }
+        .image-preview-text i { font-size: 2rem; margin-bottom: 8px; color: var(--gold); }
+        #propertyImageInput { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+
+        /* === PROPERTY FILTERS & TABS === */
+        .filters-bar { display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; }
+        .filter-select { padding: 8px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-color); color: var(--text-color); font-family: var(--font-body); min-width: 150px;}
+        
+        .pill-filters { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; background-color: rgba(0,0,0,0.04); padding: 8px 12px; border-radius: 8px; }
+        body.dark-mode .pill-filters { background-color: rgba(255,255,255,0.05); }
+        .pill-btn { background: var(--surface-color); border: 1px solid transparent; padding: 8px 24px; border-radius: 30px; cursor: pointer; font-family: var(--font-body); font-weight: 600; color: var(--text-color); transition: var(--transition); box-shadow: 0 2px 4px rgba(0,0,0,0.05); font-size: 0.9rem; }
+        .pill-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.1); border-color: var(--border-color); }
+        .pill-btn.active { background: var(--gold); color: white; border-color: var(--gold); }
+
+        .form-tabs { display: flex; border-bottom: 1px solid var(--border-color); margin-bottom: 20px; gap: 10px; overflow-x: auto; scrollbar-width: none;}
+        .form-tabs::-webkit-scrollbar { display: none; }
+        .tab-btn { background: none; border: none; padding: 10px 16px; font-family: var(--font-body); font-weight: 500; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; transition: var(--transition); white-space: nowrap; }
+        .tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+        
+        .tab-content { display: none; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: block; }
+        
+        .images-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; }
+        .main-image-container { grid-column: 1 / -1; height: 180px; }
+        .remove-img-btn { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.6); color: white; border: none; border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10; font-size: 1.2rem; transition: var(--transition); }
+        .remove-img-btn:hover { background: #ef4444; }
+
+        .toggle-wrapper { display: flex; align-items: center; gap: 10px; }
+        .toggle-switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--border-color); transition: .4s; border-radius: 24px; }
+        .toggle-slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .toggle-slider { background-color: var(--gold); }
+        input:checked + .toggle-slider:before { transform: translateX(20px); }
+
+        /* === TOASTS === */
+        #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 2000; display: flex; flex-direction: column; gap: 10px; }
+        .toast {
+            background: var(--surface-color); color: var(--text-color); padding: 16px 24px;
+            border-radius: var(--radius-sm); box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--gold); display: flex; align-items: center; gap: 12px;
+            animation: slideInRight 0.3s forwards, fadeOut 0.3s forwards 3s; font-family: var(--font-body);
+        }
+        .toast.error { border-left-color: #ef4444; }
+        .toast.success { border-left-color: #10b981; }
+        
+        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .ph-spin { animation: spin 1s linear infinite; display: inline-block; }
+
+        /* === RESPONSIVE === */
+        @media (max-width: 1024px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { position: absolute; transform: translateX(-100%); }
+            .sidebar.mobile-open { transform: translateX(0); box-shadow: 10px 0 30px rgba(0,0,0,0.5); }
+            .header-left .search-bar { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <i class="ph ph-crown"></i>
+            <span class="brand-text">AURA</span>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item active" data-target="dashboard">
+                <i class="ph ph-squares-four"></i><span class="nav-text">Dashboard</span>
+            </li>
+            <li class="nav-item" data-target="properties">
+                <i class="ph ph-buildings"></i><span class="nav-text">Properties</span>
+            </li>
+            <li class="nav-item" data-target="locations">
+                <i class="ph ph-map-pin"></i><span class="nav-text">Locations</span>
+            </li>
+            <li class="nav-item" data-target="developers">
+                <i class="ph ph-hard-hat"></i><span class="nav-text">Developers</span>
+            </li>
+            <li class="nav-item" data-target="news">
+                <i class="ph ph-newspaper"></i><span class="nav-text">News & Blogs</span>
+            </li>
+            <li class="nav-item" data-target="reviews">
+                <i class="ph ph-star"></i><span class="nav-text">Reviews</span>
+            </li>
+            <li class="nav-item" data-target="leads">
+                <i class="ph ph-users"></i><span class="nav-text">Leads</span>
+            </li>
+            <li class="nav-item" data-target="agents">
+                <i class="ph ph-user-list"></i><span class="nav-text">Our Agents</span>
+            </li>
+            <li class="nav-item" data-target="settings">
+                <i class="ph ph-gear"></i><span class="nav-text">Settings</span>
+            </li>
+        </ul>
+    </aside>
+
+    <div class="main-wrapper">
+        
+        <header class="header">
+            <div class="header-left">
+                <button class="menu-toggle" id="menuToggle"><i class="ph ph-list"></i></button>
+                <div class="search-bar">
+                    <i class="ph ph-magnifying-glass text-muted"></i>
+                    <input type="text" placeholder="Search properties, leads...">
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="icon-btn" id="themeToggle" title="Toggle Dark Mode"><i class="ph ph-moon"></i></button>
+                <button class="icon-btn"><i class="ph ph-bell"></i></button>
+                <div class="profile-menu">
+                    <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=100&q=80" alt="Admin" class="profile-img">
+                    <div class="profile-info">
+                        <span class="profile-name">Tariq Al-Fayed</span>
+                        <span class="profile-role">Super Admin</span>
+                    </div>
+                    <i class="ph ph-caret-down"></i>
+                </div>
+            </div>
+        </header>
+
+        <main class="content-area">
+            
+            <section id="dashboard" class="page-section active">
+                <div class="page-header">
+                    <h1 class="page-title">Dashboard Overview</h1>
+                    <div class="action-btns">
+                        <button class="btn btn-gold" onclick="openModal('propertyModal')"><i class="ph ph-plus"></i> Add Property</button>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="card stat-card">
+                        <div class="stat-icon"><i class="ph ph-buildings"></i></div>
+                        <div class="stat-details">
+                            <h3 id="stat-properties">0</h3>
+                            <p>Total Properties</p>
+                        </div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-icon"><i class="ph ph-users"></i></div>
+                        <div class="stat-details">
+                            <h3 id="stat-leads">0</h3>
+                            <p>Total Leads</p>
+                        </div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-icon"><i class="ph ph-star"></i></div>
+                        <div class="stat-details">
+                            <h3 id="stat-reviews">0</h3>
+                            <p>Total Reviews</p>
+                        </div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-icon"><i class="ph ph-article"></i></div>
+                        <div class="stat-details">
+                            <h3 id="stat-blogs">12</h3>
+                            <p>Published Articles</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <h2 style="font-size: 1.2rem; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 12px;">Recent Activity</h2>
+                        <div class="recent-activity-list" id="recent-activity">
+                            </div>
+                    </div>
+                    <div class="card">
+                        <h2 style="font-size: 1.2rem; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 12px;">Quick Actions</h2>
+                        <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 20px;">
+                            <button class="btn btn-outline" style="justify-content: center;" onclick="openModal('propertyModal')">Create New Property</button>
+                            <button class="btn btn-outline" style="justify-content: center;" onclick="document.querySelector('[data-target=\'leads\']').click()">View New Leads</button>
+                            <button class="btn btn-outline" style="justify-content: center;">Generate Reports</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="properties" class="page-section">
+                <div class="page-header">
+                    <h1 class="page-title">Manage Properties</h1>
+                    <button class="btn btn-gold" onclick="openModal('propertyModal')"><i class="ph ph-plus"></i> Add New Property</button>
+                </div>
+                
+                <div class="filters-bar" style="align-items: center; justify-content: space-between;">
+                    <div class="pill-filters" id="propertyFilters">
+                        <button class="pill-btn" data-filter="Off-plan" data-category="const">Off-Plan</button>
+                        <button class="pill-btn" data-filter="Ready" data-category="const">Ready</button>
+                        <button class="pill-btn" data-filter="Villa" data-category="type">Villas</button>
+                        <button class="pill-btn" data-filter="Apartment" data-category="type">Apartments</button>
+                        <button class="pill-btn" data-filter="Townhouse" data-category="type">Townhouses</button>
+                        <button class="pill-btn" data-filter="Penthouse" data-category="type">Penthouses</button>
+                    </div>
+                    <input type="text" id="filterSearch" class="form-control" style="width: 250px; padding: 10px 20px; border-radius: 30px;" placeholder="Search Title..." oninput="renderProperties()">
+                </div>
+
+                <div class="card table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Thumbnail</th>
+                                <th>Title</th>
+                                <th>Location</th>
+                                <th>Price (AED)</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Const. Status</th>
+                                <th>Beds</th>
+                                <th>Area (sqft)</th>
+                                <th>Trending</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="properties-table-body">
+                            </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="locations" class="page-section">
+                <div class="page-header">
+                    <h1 class="page-title">Featured Locations</h1>
+                    <button class="btn btn-gold" onclick="openModal('locationModal')"><i class="ph ph-plus"></i> Add Location</button>
+                </div>
+                <div class="card-grid" id="locations-grid">
+                    </div>
+            </section>
+
+            <section id="developers" class="page-section">
+                <div class="page-header">
+                    <h1 class="page-title">Partner Developers</h1>
+                    <button class="btn btn-gold" onclick="openModal('developerModal')"><i class="ph ph-plus"></i> Add Developer</button>
+                </div>
+                <div class="card-grid" id="developers-grid">
+                    </div>
+            </section>
+
+            <section id="news" class="page-section">
+                <div class="page-header">
+                    <h1 class="page-title">News & Insights</h1>
+                    <button class="btn btn-gold" onclick="openModal('newsModal')"><i class="ph ph-plus"></i> Write Article</button>
+                </div>
+                <div class="card table-container">
+                    <table>
+                        <thead>
+                            <tr><th>Image</th><th>Title</th><th>Short Description</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="news-table-body">
+                            </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="reviews" class="page-section">
+                <div class="page-header">
+                    <h1 class="page-title">Client Reviews</h1>
+                    <button class="btn btn-gold" onclick="openModal('reviewModal')"><i class="ph ph-plus"></i> Add Review</button>
+                </div>
+                <div class="card-grid" id="reviews-grid">
+                    </div>
+            </section>
+
+            <section id="leads" class="page-section">
+                <div class="page-header">
+                    <h1 class="page-title">Inquiries & Leads</h1>
+                </div>
+                <div class="card table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Full Name</th>
+                                <th>Email</th>
+                                <th>Phone Number</th>
+                                <th>Message</th>
+                                <th>Form Type</th>
+                                <th>Property Name</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leads-table-body">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="agents" class="page-section">
+                <div class="page-header">
+                    <h1 class="page-title">Our Agents</h1>
+                    <button class="btn btn-gold" onclick="openModal('agentModal')"><i class="ph ph-plus"></i> Add Agent</button>
+                </div>
+                <div class="card-grid" id="agents-grid">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+
+            <section id="settings" class="page-section">
+                <div class="page-header">
+                    <h1 class="page-title">System Settings</h1>
+                    <button class="btn btn-gold">Save Changes</button>
+                </div>
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <h2 style="font-size: 1.2rem; margin-bottom: 20px;">General Information</h2>
+                        <div class="form-group">
+                            <label class="form-label">Website Name</label>
+                            <input type="text" class="form-control" value="Aura Luxury Real Estate">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Contact Email</label>
+                            <input type="email" class="form-control" value="contact@aurarealestate.ae">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Contact Phone</label>
+                            <input type="text" class="form-control" value="+971 4 123 4567">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Office Address</label>
+                            <textarea class="form-control">Boulevard Plaza Tower 1, Downtown Dubai, UAE</textarea>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h2 style="font-size: 1.2rem; margin-bottom: 20px;">Branding</h2>
+                        <div class="form-group">
+                            <label class="form-label">Logo Upload</label>
+                            <div class="image-preview-container">
+                                <div class="image-preview-text">
+                                    <i class="ph ph-upload-simple"></i>
+                                    <p>Click to update logo</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+</div>
+
+<div class="modal-overlay" id="propertyModal">
+    <div class="modal-container" style="max-width: 800px;">
+        <div class="modal-header">
+            <h2 id="propertyModalTitle">Add New Property</h2>
+            <button class="modal-close" onclick="closeModal('propertyModal')"><i class="ph ph-x"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="form-tabs">
+                <button type="button" class="tab-btn active" onclick="switchTab('tab-basic')">Basic Info</button>
+                <button type="button" class="tab-btn" onclick="switchTab('tab-details')">Property Details</button>
+                <button type="button" class="tab-btn" onclick="switchTab('tab-config')">Configuration</button>
+                <button type="button" class="tab-btn" onclick="switchTab('tab-images')">Images (1-7)</button>
+            </div>
+            
+            <form id="propertyForm">
+                <input type="hidden" id="propId">
+                
+                <div id="tab-basic" class="tab-content active">
+                    <div class="form-group">
+                        <label class="form-label">Property Title</label>
+                        <input type="text" id="propTitle" class="form-control" required placeholder="e.g. Signature Villa Palm Jumeirah">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Price (AED)</label>
+                        <input type="number" id="propPrice" class="form-control" required placeholder="25000000">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Best Feature</label>
+                        <input type="text" id="propFeature" class="form-control" placeholder="e.g. Private Beach Access, Full Marina View">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea id="propDesc" class="form-control" placeholder="Describe the luxury features..."></textarea>
+                    </div>
+                </div>
+
+                <div id="tab-details" class="tab-content">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div class="form-group">
+                            <label class="form-label">Location</label>
+                            <input type="text" id="propLocation" class="form-control" required list="locationsList" placeholder="Select or type location">
+                            <datalist id="locationsList">
+                                <!-- Populated dynamically by JS -->
+                            </datalist>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Property Type</label>
+                            <select id="propType" class="form-control" required>
+                                <option value="Villa">Villa</option>
+                                <option value="Apartment">Apartment</option>
+                                <option value="Townhouse">Townhouse</option>
+                                <option value="Penthouse">Penthouse</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div class="form-group">
+                            <label class="form-label">Status</label>
+                            <select id="propStatus" class="form-control" required>
+                                <option value="Available">Available</option>
+                                <option value="Sold">Sold</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Construction Status</label>
+                            <select id="propConstStatus" class="form-control" required>
+                                <option value="Ready">Ready</option>
+                                <option value="Off-plan">Off-plan</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 10px;">
+                        <div class="form-group toggle-wrapper">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="propPrimeLoc">
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <label class="form-label" style="margin-bottom:0;">Prime Location</label>
+                        </div>
+                        <div class="form-group toggle-wrapper">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="propTrending">
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <label class="form-label" style="margin-bottom:0;">Trending Property</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-config" class="tab-content">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;">
+                        <div class="form-group">
+                            <label class="form-label">Bedrooms</label>
+                            <input type="number" id="propBeds" class="form-control" value="0" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Halls</label>
+                            <input type="number" id="propHalls" class="form-control" value="1" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Kitchens</label>
+                            <input type="number" id="propKitchens" class="form-control" value="1" min="0">
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div class="form-group">
+                            <label class="form-label">Area (sqft)</label>
+                            <input type="number" id="propArea" class="form-control" placeholder="e.g. 5000">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Year Built</label>
+                            <input type="number" id="propYear" class="form-control" placeholder="e.g. 2024">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Amenities</label>
+                        <input type="text" id="propAmenities" class="form-control" placeholder="e.g. Gym, Infinity Pool, Smart Home (Comma separated)">
+                    </div>
+                </div>
+
+                <div id="tab-images" class="tab-content">
+                    <p class="text-muted" style="margin-bottom: 15px; font-size: 0.9rem;">Upload up to 7 images. The first image serves as the main thumbnail.</p>
+                    <div class="images-grid" id="imagesGridContainer">
+                        </div>
+                </div>
+
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('propertyModal')">Cancel</button>
+            <button class="btn btn-gold" onclick="saveProperty()">Save Property</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="locationModal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h2 id="locationModalTitle">Add Location</h2>
+            <button class="modal-close" onclick="closeModal('locationModal')"><i class="ph ph-x"></i></button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="locId">
+            <div class="form-group">
+                <label class="form-label">Location Name</label>
+                <input type="text" id="locName" class="form-control" placeholder="e.g. Dubai Hills Estate">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Location Image</label>
+                <div class="image-preview-container" onclick="this.querySelector('input[type=file]').click()">
+                    <img src="" id="locImagePreview" class="image-preview-img">
+                    <input type="file" accept="image/*" style="display:none;" onchange="handleModalImage(this, 'locImagePreview', 'locImageUrl')">
+                    <input type="hidden" id="locImageUrl">
+                    <div class="image-preview-text"><i class="ph ph-upload-simple"></i><p>Click to upload image</p></div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Overlay Text (Optional)</label>
+                <input type="text" id="locOverlay" class="form-control" placeholder="e.g. Prime Location">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label class="form-label">Display Order</label>
+                    <input type="number" id="locOrder" class="form-control" value="1">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select id="locStatus" class="form-control">
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('locationModal')">Cancel</button>
+            <button class="btn btn-gold" onclick="saveLocation()">Save Location</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="developerModal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h2 id="developerModalTitle">Add Developer</h2>
+            <button class="modal-close" onclick="closeModal('developerModal')"><i class="ph ph-x"></i></button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="devId">
+            <div class="form-group">
+                <label class="form-label">Developer Name</label>
+                <input type="text" id="devName" class="form-control" placeholder="e.g. Emaar Properties">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Developer Logo</label>
+                <div class="image-preview-container" onclick="this.querySelector('input[type=file]').click()">
+                    <img src="" id="devImagePreview" class="image-preview-img" style="object-fit: contain; padding: 10px;">
+                    <input type="file" accept="image/*" style="display:none;" onchange="handleModalImage(this, 'devImagePreview', 'devImageUrl')">
+                    <input type="hidden" id="devImageUrl">
+                    <div class="image-preview-text"><i class="ph ph-upload-simple"></i><p>Click to upload logo</p></div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Overlay Text / Tagline (Optional)</label>
+                <input type="text" id="devOverlay" class="form-control" placeholder="e.g. Master Developer">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label class="form-label">Display Order</label>
+                    <input type="number" id="devOrder" class="form-control" value="1">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select id="devStatus" class="form-control">
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('developerModal')">Cancel</button>
+            <button class="btn btn-gold" onclick="saveDeveloper()">Save Developer</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="agentModal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h2 id="agentModalTitle">Add Agent</h2>
+            <button class="modal-close" onclick="closeModal('agentModal')"><i class="ph ph-x"></i></button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="agentId">
+            <div class="form-group">
+                <label class="form-label">Agent Name</label>
+                <input type="text" id="agentName" class="form-control" placeholder="e.g. Sarah Connor">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Designation</label>
+                <input type="text" id="agentDesignation" class="form-control" placeholder="e.g. Senior Property Consultant">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Profile Image</label>
+                <div class="image-preview-container" onclick="this.querySelector('input[type=file]').click()">
+                    <img src="" id="agentImagePreview" class="image-preview-img" style="object-fit: cover;">
+                    <input type="file" accept="image/*" style="display:none;" onchange="handleModalImage(this, 'agentImagePreview', 'agentImageUrl')">
+                    <input type="hidden" id="agentImageUrl">
+                    <div class="image-preview-text"><i class="ph ph-upload-simple"></i><p>Click to upload photo</p></div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Display Order</label>
+                <input type="number" id="agentOrder" class="form-control" value="1">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('agentModal')">Cancel</button>
+            <button class="btn btn-gold" onclick="saveAgent()">Save Agent</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="newsModal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h2 id="newsModalTitle">Write Article</h2>
+            <button class="modal-close" onclick="closeModal('newsModal')"><i class="ph ph-x"></i></button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="newsId">
+            <div class="form-group">
+                <label class="form-label">Article Title</label>
+                <input type="text" id="newsTitle" class="form-control" placeholder="Enter title...">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Short Description</label>
+                <textarea id="newsShortDesc" class="form-control" placeholder="Brief summary of the article..." style="min-height: 80px;"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Full Article</label>
+                <textarea id="newsFullArticle" class="form-control" placeholder="Write the full content here..." style="min-height: 150px;"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Cover Image</label>
+                <div class="image-preview-container" onclick="this.querySelector('input[type=file]').click()">
+                    <img src="" id="newsImagePreview" class="image-preview-img">
+                    <input type="file" accept="image/*" style="display:none;" onchange="handleModalImage(this, 'newsImagePreview', 'newsImageUrl')">
+                    <input type="hidden" id="newsImageUrl">
+                    <div class="image-preview-text"><i class="ph ph-upload-simple"></i><p>Click to upload image</p></div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('newsModal')">Cancel</button>
+            <button class="btn btn-gold" onclick="saveNews()">Publish Article</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="reviewModal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h2 id="reviewModalTitle">Add Client Review</h2>
+            <button class="modal-close" onclick="closeModal('reviewModal')"><i class="ph ph-x"></i></button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="revId">
+            <input type="hidden" id="oldRevName">
+            <input type="hidden" id="oldRevText">
+            
+            <div class="form-group">
+                <label class="form-label">Profile Image</label>
+                <div class="image-preview-container" onclick="this.querySelector('input[type=file]').click()" style="height: 100px;">
+                    <img src="" id="revImagePreview" class="image-preview-img" style="object-fit: cover; border-radius: 50%; width: 60px; height: 60px; display: none; margin: 0 auto;">
+                    <input type="file" accept="image/*" style="display:none;" onchange="handleModalImage(this, 'revImagePreview', 'revImageUrl')">
+                    <input type="hidden" id="revImageUrl">
+                    <div class="image-preview-text"><i class="ph ph-upload-simple"></i><p style="font-size: 0.8rem;">Upload Profile Pic</p></div>
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label class="form-label">Customer Name</label>
+                    <input type="text" id="revName" class="form-control" placeholder="e.g. John Doe">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <input type="text" id="revRole" class="form-control" placeholder="e.g. Property Investor">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Rating</label>
+                <select id="revRating" class="form-control">
+                    <option value="5">5 Stars - Excellent</option>
+                    <option value="4">4 Stars - Very Good</option>
+                    <option value="3">3 Stars - Average</option>
+                    <option value="2">2 Stars - Poor</option>
+                    <option value="1">1 Star - Terrible</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Review Text</label>
+                <textarea id="revText" class="form-control" placeholder="Enter the review..."></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('reviewModal')">Cancel</button>
+            <button class="btn btn-gold" onclick="saveReview()">Save Review</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+    // --- API CONFIGURATION ---
+    const GOOGLE_SHEETS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxJTLLcWT5MoMm2QAJ8KTO1lipcDCLgC-xbPDgJGJUBxaQifGR98q5RGv2PZDZVpCwqnQ/exec';
+    const GOOGLE_SHEETS_NEWS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw2SLy3mrTcAVMNoFXuD6--Zl4SwyS7Ed5KoIFHkijJPsEjrII1X3ekrrl2YHDq9WSi4Q/exec';
+    const GOOGLE_SHEETS_REVIEWS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbx7izjTdj_EQak-BLF5CTxiDOoJcHphifrdZ0H30cOQSD-SATx4B0eneLeQrDx22OQr/exec';
+    const GOOGLE_SHEETS_LOCATIONS_DEV_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyk-PZK2LtWMbg9WtSWYdQEmzASkeLLZvu4Hr2xbW8CNc3jFar1IxCTGuGdXjvVmby5/exec';
+    
+    // LEADS WEB APP URL
+    const GOOGLE_SHEETS_LEADS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxT5C7PSiY3xooB-g8oewVlLSIGj8Qu7B7x8L_stwXph9NA3CRYJBurTYapQwTq_JkTcg/exec';
+    
+    // AGENTS WEB APP URL
+    const GOOGLE_SHEETS_AGENTS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxa0E4HDyy8-nMOqNFjo8_7wLZSY-f7fgf7YXqnLkFpSRhiBEqiVXmm55p6aJbwI3Mc/exec';
+
+    const API_KEY = '12345-YOUR-SECRET-KEY';
+
+    // --- STATE MANAGEMENT & MOCK DATA ---
+    const initialData = {
+        properties: [],
+        leads: [],
+        locations: [],
+        developers: [],
+        news: [],
+        reviews: [],
+        agents: []
+    };
+
+    // Initialize LocalStorage if empty
+    function initStorage() {
+        if (!localStorage.getItem('aura_data')) {
+            localStorage.setItem('aura_data', JSON.stringify(initialData));
+        }
+    }
+    
+    // BULLETPROOF GET DATA
+    function getData() {
+        let data = JSON.parse(localStorage.getItem('aura_data'));
+        if (!data) data = initialData;
+        
+        if (!data.properties) data.properties = [];
+        if (!data.leads) data.leads = [];
+        if (!data.locations) data.locations = [];
+        if (!data.developers) data.developers = [];
+        if (!data.news) data.news = [];
+        if (!data.reviews) data.reviews = [];
+        if (!data.agents) data.agents = [];
+        
+        return data;
+    }
+    
+    function saveData(data) {
+        localStorage.setItem('aura_data', JSON.stringify(data));
+        updateDashboardStats();
+    }
+
+    // Format Currency
+    const formatCurrency = (amount) => {
+        return new Intl.NumberFormat('en-AE', { style: 'currency', currency: 'AED', maximumFractionDigits: 0 }).format(amount);
+    };
+
+    // --- UI CONTROLS ---
+
+    // Navigation
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.addEventListener('click', function() {
+            // Update Active Class
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            this.classList.add('active');
+
+            // Switch Page
+            const target = this.getAttribute('data-target');
+            document.querySelectorAll('.page-section').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(target).classList.add('active');
+            
+            // Close sidebar on mobile
+            if(window.innerWidth <= 768) {
+                document.getElementById('sidebar').classList.remove('mobile-open');
+            }
+        });
+    });
+
+    // Sidebar Toggle
+    document.getElementById('menuToggle').addEventListener('click', () => {
+        const sidebar = document.getElementById('sidebar');
+        if(window.innerWidth <= 768) {
+            sidebar.classList.toggle('mobile-open');
+        } else {
+            sidebar.classList.toggle('collapsed');
+        }
+    });
+
+    // Dark Mode Toggle
+    const themeBtn = document.getElementById('themeToggle');
+    themeBtn.addEventListener('click', () => {
+        document.body.classList.toggle('dark-mode');
+        const isDark = document.body.classList.contains('dark-mode');
+        themeBtn.innerHTML = isDark ? '<i class="ph ph-sun"></i>' : '<i class="ph ph-moon"></i>';
+        localStorage.setItem('aura_theme', isDark ? 'dark' : 'light');
+    });
+
+    // Load Theme on start
+    if (localStorage.getItem('aura_theme') === 'dark') {
+        document.body.classList.add('dark-mode');
+        themeBtn.innerHTML = '<i class="ph ph-sun"></i>';
+    }
+
+    // Modal Controls
+    function openModal(id) {
+        document.getElementById(id).classList.add('active');
+        if (id === 'newsModal') {
+            document.getElementById('newsModalTitle').innerText = 'Write Article';
+        }
+        if (id === 'reviewModal') {
+            document.getElementById('reviewModalTitle').innerText = 'Add Client Review';
+        }
+        if (id === 'locationModal') {
+            document.getElementById('locationModalTitle').innerText = 'Add Location';
+        }
+        if (id === 'developerModal') {
+            document.getElementById('developerModalTitle').innerText = 'Add Developer';
+        }
+        if (id === 'agentModal') {
+            document.getElementById('agentModalTitle').innerText = 'Add Agent';
+        }
+    }
+    
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('active');
+        if(id === 'propertyModal') {
+            document.getElementById('propertyForm').reset();
+            resetImagePreviews();
+            switchTab('tab-basic');
+        } else {
+            // Clear inputs and images for other modals
+            const modal = document.getElementById(id);
+            modal.querySelectorAll('input:not([type="date"]), textarea').forEach(el => el.value = '');
+            modal.querySelectorAll('select').forEach(el => {
+                if(el.id === 'revRating') el.value = '5';
+                else el.value = 'Active';
+            });
+            modal.querySelectorAll('img').forEach(img => { img.src = ''; img.style.display = 'none'; });
+            modal.querySelectorAll('.image-preview-text').forEach(txt => txt.style.display = 'block');
+        }
+    }
+
+    // Modal Tabs Logic
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.querySelector(`.tab-btn[onclick="switchTab('${tabId}')"]`).classList.add('active');
+        document.getElementById(tabId).classList.add('active');
+    }
+
+    // Toasts
+    function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        const icon = type === 'success' ? 'check-circle' : 'warning-circle';
+        toast.innerHTML = `<i class="ph ph-${icon}" style="font-size:1.5rem"></i> <span>${message}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 3500);
+    }
+
+    // --- RENDERING FUNCTIONS ---
+
+    function updateDashboardStats() {
+        const data = getData();
+        document.getElementById('stat-properties').innerText = data.properties.length;
+        document.getElementById('stat-leads').innerText = data.leads.length;
+        document.getElementById('stat-reviews').innerText = data.reviews.length;
+
+        // Recent Activity
+        const activityHtml = data.leads.slice(0, 3).map(lead => {
+            const name = lead.name || lead.Name || lead.full_name || 'Unknown';
+            // Robust extraction to ensure property_name is utilized if available
+            const interest = lead.property_name || lead.propertyname || lead.interest || lead.Interest || lead.property || lead.message || 'General Inquiry';
+            const date = lead.date || lead.Date || lead.timestamp || lead.Timestamp || '';
+            return `
+            <div class="activity-item">
+                <div class="activity-icon"><i class="ph ph-user-circle"></i></div>
+                <div class="activity-content">
+                    <h4>New lead: ${name}</h4>
+                    <p>Interested in: ${interest}</p>
+                </div>
+                <div class="activity-time">${date}</div>
+            </div>
+        `}).join('');
+        document.getElementById('recent-activity').innerHTML = activityHtml;
+    }
+
+    // --- HELPER TO ROBUSTLY EXTRACT IMAGE URL ---
+    const extractUrl = (str) => {
+        if (!str) return '';
+        if (typeof str !== 'string') str = String(str);
+        const match = str.match(/(https?:\/\/[^\s]+)/);
+        return match ? match[0] : str;
+    };
+
+    // --- GOOGLE SHEETS FETCH LOGIC ---
+    async function fetchPropertiesFromSheets() {
+        const sheetUrl = GOOGLE_SHEETS_WEB_APP_URL.trim();
+        if (!sheetUrl) return;
+
+        try {
+            const tbody = document.getElementById('properties-table-body');
+            tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; padding: 40px;"><i class="ph ph-spinner ph-spin" style="font-size: 2rem; color: var(--gold);"></i><p style="margin-top: 10px; color: var(--text-muted);">Syncing properties...</p></td></tr>';
+
+            const response = await fetch(`${sheetUrl}?apiKey=${API_KEY}`);
+            const result = await response.json();
+
+            if (result.data) {
+                const data = getData();
+                const validProperties = result.data.filter(p => p.property_id);
+                data.properties = validProperties;
+                saveData(data);
+                renderProperties();
+            } else if (result.error) {
+                throw new Error(result.error);
+            }
+        } catch (error) {
+            console.error('Error fetching from Sheets:', error);
+            showToast('Could not sync with Sheets. Showing offline data.', 'error');
+            renderProperties();
+        }
+    }
+
+    async function fetchNewsFromSheets() {
+        const sheetUrl = GOOGLE_SHEETS_NEWS_WEB_APP_URL.trim() || GOOGLE_SHEETS_WEB_APP_URL.trim();
+        if (!sheetUrl) return;
+
+        try {
+            const tbody = document.getElementById('news-table-body');
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding: 40px;"><i class="ph ph-spinner ph-spin" style="font-size: 2rem; color: var(--gold);"></i><p style="margin-top: 10px; color: var(--text-muted);">Syncing news...</p></td></tr>';
+
+            const response = await fetch(`${sheetUrl}?apiKey=${API_KEY}`);
+            const result = await response.json();
+
+            if (result.data) {
+                const data = getData();
+                const validNews = result.data.filter(n => n.news_id);
+                data.news = validNews;
+                saveData(data);
+                renderNews();
+            } else if (result.error) {
+                throw new Error(result.message || 'An error occured.');
+            }
+        } catch (error) {
+            console.error('Error fetching news:', error);
+            showToast('Could not sync news. Showing offline data.', 'error');
+            renderNews();
+        }
+    }
+
+    async function fetchReviewsFromSheets() {
+        const sheetUrl = GOOGLE_SHEETS_REVIEWS_WEB_APP_URL.trim();
+        if (!sheetUrl || sheetUrl === GOOGLE_SHEETS_WEB_APP_URL.trim()) return;
+
+        try {
+            const grid = document.getElementById('reviews-grid');
+            grid.innerHTML = '<div style="grid-column: 1 / -1; text-align:center; padding: 40px;"><i class="ph ph-spinner ph-spin" style="font-size: 2rem; color: var(--gold);"></i><p style="margin-top: 10px; color: var(--text-muted);">Syncing reviews...</p></div>';
+
+            const response = await fetch(`${sheetUrl}?apiKey=${API_KEY}`);
+            const result = await response.json();
+
+            if (result.data) {
+                if (result.data.length > 0 && result.data[0].property_id !== undefined && !result.data[0].customer_name && !result.data[0]['Customer Name']) return;
+
+                const data = getData();
+                const validReviews = result.data.filter(r => r.customer_name || r['Customer Name'] || r.name || r.review || r.Review);
+                data.reviews = validReviews;
+                saveData(data); 
+                renderReviews(); 
+            } else if (result.error) {
+                throw new Error(result.message || 'An error Occurred.');
+            }
+        } catch (error) {
+            console.error('Error fetching reviews:', error);
+            showToast('Could not sync reviews. Showing offline data.', 'error');
+            renderReviews();
+        }
+    }
+
+    async function fetchLocationsAndDevelopersFromSheets() {
+        const sheetUrl = GOOGLE_SHEETS_LOCATIONS_DEV_WEB_APP_URL.trim();
+        
+        if (!sheetUrl) {
+            const locGrid = document.getElementById('locations-grid');
+            const devGrid = document.getElementById('developers-grid');
+            const warnHtml = '<div style="grid-column: 1 / -1; text-align:center; padding: 20px; color: #ef4444; background: rgba(239, 68, 68, 0.1); border-radius: 8px; border: 1px solid #ef4444;">⚠️ <b>Missing API URL.</b> Please add your Locations & Developers Apps Script URL to the code (<code>GOOGLE_SHEETS_LOCATIONS_DEV_WEB_APP_URL</code>).</div>';
+            locGrid.innerHTML = warnHtml;
+            devGrid.innerHTML = warnHtml;
+            return;
+        }
+
+        try {
+            const locGrid = document.getElementById('locations-grid');
+            const devGrid = document.getElementById('developers-grid');
+            
+            locGrid.innerHTML = '<div style="grid-column: 1 / -1; text-align:center; padding: 40px;"><i class="ph ph-spinner ph-spin" style="font-size: 2rem; color: var(--gold);"></i><p style="margin-top: 10px; color: var(--text-muted);">Syncing locations...</p></div>';
+            devGrid.innerHTML = '<div style="grid-column: 1 / -1; text-align:center; padding: 40px;"><i class="ph ph-spinner ph-spin" style="font-size: 2rem; color: var(--gold);"></i><p style="margin-top: 10px; color: var(--text-muted);">Syncing developers...</p></div>';
+
+            const response = await fetch(`${sheetUrl}?apiKey=${API_KEY}`);
+            const result = await response.json();
+
+            if (result.data) {
+                const data = getData();
+                
+                if (result.data.length > 0) {
+                    const firstRow = result.data[0];
+                    if (firstRow.type === undefined && firstRow.Type === undefined && firstRow.TYPE === undefined) {
+                        const warnHtml = '<div style="grid-column: 1 / -1; text-align:center; padding: 20px; color: #ef4444; background: rgba(239, 68, 68, 0.1); border-radius: 8px; border: 1px solid #ef4444;">⚠️ <b>Missing "Type" Column.</b><br>Please ensure you have a column named exactly <b>Type</b> in your spreadsheet to separate Locations from Developers. Without it, the data cannot be displayed.</div>';
+                        locGrid.innerHTML = warnHtml;
+                        devGrid.innerHTML = warnHtml;
+                        return;
+                    }
+                }
+
+                const validLocations = result.data.filter(item => {
+                    const t = String(item.type || item.Type || '').toLowerCase().trim();
+                    return (t === 'location' || t === 'prime_location') && (item.id || item.name || item.Name);
+                });
+                
+                const validDevelopers = result.data.filter(item => {
+                    const t = String(item.type || item.Type || '').toLowerCase().trim();
+                    return (t === 'developer' || t === 'developers') && (item.id || item.name || item.Name);
+                });
+                
+                if (result.data.length > 0 && validLocations.length === 0 && validDevelopers.length === 0) {
+                     const warnHtml = '<div style="grid-column: 1 / -1; text-align:center; padding: 20px; color: #ef4444; background: rgba(239, 68, 68, 0.1); border-radius: 8px; border: 1px solid #ef4444;">⚠️ <b>Type Column Issue.</b><br>Make sure the "type" column contains exactly <b>prime_location</b> (or location) or <b>developer</b>.</div>';
+                     locGrid.innerHTML = warnHtml;
+                     devGrid.innerHTML = warnHtml;
+                     return;
+                }
+                
+                data.locations = validLocations;
+                data.developers = validDevelopers;
+                
+                saveData(data);
+                renderLocations();
+                renderDevelopers();
+            } else if (result.error) {
+                throw new Error(result.message || 'Script returned an error.');
+            }
+        } catch (error) {
+            console.error('Error fetching locations/developers:', error);
+            showToast('Could not sync locations/developers.', 'error');
+            renderLocations();
+            renderDevelopers();
+        }
+    }
+
+    async function fetchLeadsFromSheets() {
+        const sheetUrl = GOOGLE_SHEETS_LEADS_WEB_APP_URL.trim();
+        if (!sheetUrl) return;
+
+        try {
+            const tbody = document.getElementById('leads-table-body');
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding: 40px;"><i class="ph ph-spinner ph-spin" style="font-size: 2rem; color: var(--gold);"></i><p style="margin-top: 10px; color: var(--text-muted);">Syncing leads...</p></td></tr>';
+
+            const response = await fetch(`${sheetUrl}?apiKey=${API_KEY}`);
+            const textResponse = await response.text(); 
+
+            let result;
+            try {
+                result = JSON.parse(textResponse);
+            } catch (e) {
+                console.error("Raw HTML Response:", textResponse);
+                throw new Error("Invalid response format. Ensure Google Web App access is set to 'Anyone'.");
+            }
+
+            if (result.error) {
+                throw new Error(result.message || 'Script returned an error.');
+            }
+
+            const extractedData = result.data || result.items || result.leads || (Array.isArray(result) ? result : null);
+
+            if (extractedData) {
+                const data = getData();
+                const validLeads = extractedData.filter(l => l.name || l.Name || l.full_name || l.email || l.Email || l.phone || l.Phone || l.contact || l.property_name || l.propertyname);
+                data.leads = validLeads;
+                saveData(data);
+                renderLeads();
+            } else {
+                 throw new Error('Data array not found.');
+            }
+        } catch (error) {
+            console.error('Error fetching leads:', error);
+            showToast('Leads Sync Error: ' + error.message, 'error');
+            renderLeads();
+        }
+    }
+
+    async function fetchAgentsFromSheets() {
+        const sheetUrl = GOOGLE_SHEETS_AGENTS_WEB_APP_URL.trim();
+        if (!sheetUrl) return;
+
+        try {
+            const grid = document.getElementById('agents-grid');
+            grid.innerHTML = '<div style="grid-column: 1 / -1; text-align:center; padding: 40px;"><i class="ph ph-spinner ph-spin" style="font-size: 2rem; color: var(--gold);"></i><p style="margin-top: 10px; color: var(--text-muted);">Syncing agents from Google Sheets...</p></div>';
+
+            const response = await fetch(`${sheetUrl}?apiKey=${API_KEY}`);
+            const result = await response.json();
+
+            if (result.data) {
+                const data = getData();
+                const validAgents = result.data.filter(a => a.agent_id || a.name || a.Name);
+                data.agents = validAgents;
+                saveData(data);
+                renderAgents();
+            } else if (result.error) {
+                throw new Error(result.message || 'Script returned an error.');
+            }
+        } catch (error) {
+            console.error('Error fetching agents:', error);
+            showToast('Could not sync agents.', 'error');
+            renderAgents();
+        }
+    }
+
+    function renderProperties() {
+        const data = getData();
+        const tbody = document.getElementById('properties-table-body');
+        tbody.innerHTML = '';
+        
+        // Filters
+        const fSearch = document.getElementById('filterSearch')?.value.toLowerCase() || '';
+        
+        const activePill = document.querySelector('.pill-btn.active');
+        let fCategory = null;
+        let fValue = null;
+        if (activePill) {
+            fCategory = activePill.getAttribute('data-category');
+            fValue = activePill.getAttribute('data-filter');
+        }
+
+        const filtered = data.properties.filter(prop => {
+            const title = prop.title || '';
+            if(fSearch && !title.toLowerCase().includes(fSearch)) return false;
+            
+            if (fCategory && fValue) {
+                if (fCategory === 'const' && prop.construction_status !== fValue) return false;
+                if (fCategory === 'type' && prop.property_type !== fValue) return false;
+            }
+            
+            return true;
+        });
+        
+        filtered.reverse().forEach(prop => {
+            const safeStatus = prop.status || 'Available';
+            const safeConstStatus = prop.construction_status || 'Off-plan';
+            const statusClass = safeStatus === 'Available' ? 'status-ready' : 'status-sold';
+            const constClass = safeConstStatus === 'Ready' ? 'status-ready' : 'status-offplan';
+            const trendingBadge = prop.trending === 'Yes' ? '<span style="color:var(--gold)"><i class="ph-fill ph-fire"></i></span>' : '-';
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="td-image"><img src="${prop.image_1 || 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=400&q=80'}" alt="${prop.title || 'Property'}"></td>
+                <td><strong>${prop.title || '-'}</strong></td>
+                <td>${prop.location || '-'}</td>
+                <td>${formatCurrency(prop.price || 0)}</td>
+                <td>${prop.property_type || prop.type || '-'}</td>
+                <td><span class="status-badge ${statusClass}">${safeStatus}</span></td>
+                <td><span class="status-badge ${constClass}">${safeConstStatus}</span></td>
+                <td>${prop.bedrooms !== undefined && prop.bedrooms !== '' ? prop.bedrooms : '-'} <i class="ph ph-bed text-muted"></i></td>
+                <td>${prop.area_sqft || '-'}</td>
+                <td>${trendingBadge}</td>
+                <td>
+                    <div class="action-btns">
+                        <button class="action-btn edit" onclick="editProperty('${prop.property_id}')"><i class="ph ph-pencil-simple"></i></button>
+                        <button class="action-btn delete" onclick="deleteProperty('${prop.property_id}', this)"><i class="ph ph-trash"></i></button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function renderLeads() {
+        const data = getData();
+        const tbody = document.getElementById('leads-table-body');
+        
+        if (!data.leads || data.leads.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding: 20px; color: var(--text-muted);">No leads found.</td></tr>';
+            return;
+        }
+        
+        tbody.innerHTML = data.leads.map(lead => {
+            if (!lead._internal_id) {
+                lead._internal_id = 'lead_' + Math.random().toString(36).substr(2, 9);
+            }
+
+            const lId = lead.id || lead.ID || lead.timestamp || lead.Timestamp || lead.date || lead.Date || lead._internal_id;
+            const lTime = lead.timestamp || lead.Timestamp || lead.time || lead.date || lead.Date || '-';
+            const lName = lead.full_name || lead.FullName || lead.name || lead.Name || lead.customer_name || 'Unknown';
+            const lEmail = lead.email || lead.Email || '-';
+            const lPhone = lead.phone || lead.Phone || lead.phone_number || lead.contact || '-';
+            const lMessage = lead.message || lead.Message || '-';
+            const lFormType = lead.form_type || lead.formtype || lead.type || 'Website Enquiry';
+            const lProperty = lead.property_name || lead.propertyname || lead.interest || lead.Interest || lead.property || '-';
+
+            const safeId = String(lId).replace(/'/g, "\\'").replace(/"/g, "&quot;");
+            const safeEmail = String(lEmail).replace(/'/g, "\\'").replace(/"/g, "&quot;");
+            const safeName = String(lName).replace(/'/g, "\\'").replace(/"/g, "&quot;");
+            const safeMessage = String(lMessage).replace(/"/g, "&quot;");
+
+            return `
+                <tr>
+                    <td style="white-space: nowrap; font-size: 0.85rem;">${lTime}</td>
+                    <td><strong>${lName}</strong></td>
+                    <td>${lEmail}</td>
+                    <td>${lPhone}</td>
+                    <td><div style="max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${safeMessage}">${lMessage}</div></td>
+                    <td><span class="status-badge status-ready" style="background: var(--gold-light); color: var(--gold);">${lFormType}</span></td>
+                    <td>${lProperty}</td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="action-btn edit" onclick="window.location.href='mailto:${safeEmail}'" title="Email Lead"><i class="ph ph-envelope-simple"></i></button>
+                            <button class="action-btn delete" onclick="deleteLead('${safeId}', '${safeEmail}', '${safeName}', this)" title="Delete Lead"><i class="ph ph-trash"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function renderLocations() {
+        const data = getData();
+        const grid = document.getElementById('locations-grid');
+        
+        const locs = data.locations.filter(l => {
+            const t = String(l.type || l.Type || '').toLowerCase().trim();
+            return t === 'location' || t === 'prime_location' || !l.type;
+        });
+
+        const datalist = document.getElementById('locationsList');
+        if (datalist) {
+            const uniqueLocations = [...new Set(locs.map(l => l.name || l.Name || '').filter(Boolean))];
+            datalist.innerHTML = uniqueLocations.map(name => `<option value="${name}"></option>`).join('');
+        }
+
+        if (locs.length === 0) {
+            grid.innerHTML = '<p class="text-muted" style="grid-column: 1/-1; text-align: center; padding: 20px;">No locations found.</p>';
+            return;
+        }
+
+        grid.innerHTML = locs.map(loc => {
+            const rawImg = loc.image_url || loc['Image URL'] || loc.imageurl || loc.image || '';
+            const lImg = extractUrl(rawImg) || 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=400&q=80';
+            const lId = loc.id || loc.ID || '';
+            const lName = loc.name || loc.Name || '';
+            const lStatus = loc.status || loc.Status || 'Active';
+            
+            return `
+            <div class="item-card">
+                <img src="${lImg}" class="item-card-img" alt="${lName}">
+                <div class="item-card-content">
+                    <h3 class="item-card-title">${lName}</h3>
+                    <p class="item-card-meta">${lStatus === 'Inactive' ? '<span style="color:#ef4444">Inactive</span>' : '<span style="color:#10b981">Active</span>'}</p>
+                    <div class="item-card-actions">
+                        <button class="action-btn edit" onclick="editLocation('${lId}')" style="font-size:0.9rem; display:flex; align-items:center; gap:5px; color: var(--text-color); background: none; border: none; cursor: pointer;"><i class="ph ph-pencil-simple"></i> Edit</button>
+                        <button class="action-btn delete" onclick="deleteLocation('${lId}', this)" style="font-size:0.9rem; display:flex; align-items:center; gap:5px; color: var(--text-color); background: none; border: none; cursor: pointer;"><i class="ph ph-trash"></i> Delete</button>
+                    </div>
+                </div>
+            </div>
+            `;
+        }).join('');
+    }
+
+    function renderDevelopers() {
+        const data = getData();
+        const grid = document.getElementById('developers-grid');
+
+        const devs = data.developers.filter(d => {
+            const t = String(d.type || d.Type || '').toLowerCase().trim();
+            return t === 'developer' || t === 'developers' || !d.type;
+        });
+
+        if (devs.length === 0) {
+            grid.innerHTML = '<p class="text-muted" style="grid-column: 1/-1; text-align: center; padding: 20px;">No developers found.</p>';
+            return;
+        }
+
+        grid.innerHTML = devs.map(dev => {
+            const rawImg = dev.image_url || dev['Image URL'] || dev.imageurl || dev.image || '';
+            const dImg = extractUrl(rawImg) || 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=400&q=80';
+            const dId = dev.id || dev.ID || '';
+            const dName = dev.name || dev.Name || '';
+            const dStatus = dev.status || dev.Status || 'Active';
+
+            return `
+            <div class="item-card">
+                <img src="${dImg}" class="item-card-img" alt="${dName}" style="object-fit: cover;">
+                <div class="item-card-content">
+                    <h3 class="item-card-title">${dName}</h3>
+                    <p class="item-card-meta">${dStatus === 'Inactive' ? '<span style="color:#ef4444">Inactive</span>' : '<span style="color:#10b981">Active</span>'}</p>
+                    <div class="item-card-actions">
+                        <button class="action-btn edit" onclick="editDeveloper('${dId}')" style="font-size:0.9rem; display:flex; align-items:center; gap:5px; color: var(--text-color); background: none; border: none; cursor: pointer;"><i class="ph ph-pencil-simple"></i> Edit</button>
+                        <button class="action-btn delete" onclick="deleteDeveloper('${dId}', this)" style="font-size:0.9rem; display:flex; align-items:center; gap:5px; color: var(--text-color); background: none; border: none; cursor: pointer;"><i class="ph ph-trash"></i> Delete</button>
+                    </div>
+                </div>
+            </div>
+            `;
+        }).join('');
+    }
+
+    function renderAgents() {
+        const data = getData();
+        const grid = document.getElementById('agents-grid');
+
+        if (!data.agents || data.agents.length === 0) {
+            grid.innerHTML = '<p class="text-muted" style="grid-column: 1/-1; text-align: center; padding: 20px;">No agents found.</p>';
+            return;
+        }
+
+        const sortedAgents = [...data.agents].sort((a, b) => {
+            let orderA = parseInt(a.order) || 999;
+            let orderB = parseInt(b.order) || 999;
+            return orderA - orderB;
+        });
+
+        grid.innerHTML = sortedAgents.map(agent => {
+            const rawImg = agent.image_url || agent.imageurl || agent.image || '';
+            const aImg = extractUrl(rawImg) || 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=400&q=80';
+            const aId = agent.agent_id || agent.id || '';
+            const aName = agent.name || agent.Name || 'Unnamed Agent';
+            const aDesig = agent.designation || agent.Designation || 'Agent';
+
+            return `
+            <div class="item-card">
+                <img src="${aImg}" class="item-card-img" alt="${aName}" style="object-fit: cover; height: 250px;">
+                <div class="item-card-content">
+                    <h3 class="item-card-title">${aName}</h3>
+                    <p class="item-card-meta">${aDesig}</p>
+                    <div class="item-card-actions">
+                        <button class="action-btn edit" onclick="editAgent('${aId}')" style="font-size:0.9rem; display:flex; align-items:center; gap:5px; color: var(--text-color); background: none; border: none; cursor: pointer;"><i class="ph ph-pencil-simple"></i> Edit</button>
+                        <button class="action-btn delete" onclick="deleteAgent('${aId}', this)" style="font-size:0.9rem; display:flex; align-items:center; gap:5px; color: var(--text-color); background: none; border: none; cursor: pointer;"><i class="ph ph-trash"></i> Delete</button>
+                    </div>
+                </div>
+            </div>
+            `;
+        }).join('');
+    }
+
+    function renderNews() {
+        const data = getData();
+        const tbody = document.getElementById('news-table-body');
+        
+        if (!data.news) return;
+
+        tbody.innerHTML = data.news.map(n => `
+            <tr>
+                <td class="td-image">
+                    <img src="${n.news_image || 'https://images.unsplash.com/photo-1582672060624-9128ee3e9db0?auto=format&fit=crop&w=400&q=80'}" alt="News Image">
+                </td>
+                <td><strong>${n.news_title || 'Untitled'}</strong></td>
+                <td>${n.short_description || '-'}</td>
+                <td>
+                    <div class="action-btns">
+                        <button class="action-btn edit" onclick="editNews('${n.news_id}')"><i class="ph ph-pencil-simple"></i></button>
+                        <button class="action-btn delete" onclick="deleteNews('${n.news_id}', this)"><i class="ph ph-trash"></i></button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function renderReviews() {
+        const data = getData();
+        const grid = document.getElementById('reviews-grid');
+        
+        if (!data.reviews || data.reviews.length === 0) {
+            grid.innerHTML = '<p class="text-muted" style="grid-column: 1/-1; text-align: center; padding: 20px;">No reviews found.</p>';
+            return;
+        }
+
+        grid.innerHTML = data.reviews.map(rev => {
+            const rName = rev.customer_name || rev['Customer Name'] || rev.name || rev.customername || 'Anonymous';
+            const rRole = rev.category || rev['Category'] || rev.role || 'Client';
+            const rText = rev.review || rev['Review'] || rev.text || '';
+            const rImg = rev.image_url || rev['Image URL'] || rev.imageurl || rev.image || '';
+            const rRating = parseInt(rev.rating || rev['Rating']) || 5;
+            const rId = rev.review_id || rev['Review ID'] || rev.id || rName;
+
+            const avatarHtml = rImg 
+                ? `<img src="${rImg}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`
+                : `${rName.charAt(0).toUpperCase()}`;
+
+            return `
+            <div class="card item-card" style="padding: 20px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--gold-light); display: flex; align-items: center; justify-content: center; color: var(--gold); font-weight: bold; font-family: var(--font-heading);">
+                            ${avatarHtml}
+                        </div>
+                        <div>
+                            <h4 style="font-size: 1rem; margin-bottom: 2px;">${rName}</h4>
+                            <span style="font-size: 0.8rem; color: var(--text-muted);">${rRole}</span>
+                        </div>
+                    </div>
+                    <div style="color: var(--gold);">
+                        ${Array(rRating).fill('<i class="ph-fill ph-star"></i>').join('')}
+                    </div>
+                </div>
+                <p style="font-size: 0.9rem; color: var(--text-muted); font-style: italic; margin-bottom: 15px;">"${rText}"</p>
+                <div style="border-top: 1px solid var(--border-color); padding-top: 15px; text-align: right;">
+                    <button class="action-btn edit" onclick="editReview('${rId}')"><i class="ph ph-pencil-simple"></i></button>
+                    <button class="action-btn delete" onclick="deleteReview('${rId}', this)"><i class="ph ph-trash"></i> Delete</button>
+                </div>
+            </div>
+            `;
+        }).join('');
+    }
+
+    // --- CRUD OPERATIONS ---
+
+    function compressImage(imgSrc, callback) {
+        const img = new Image();
+        img.onload = function() {
+            const canvas = document.createElement('canvas');
+            const MAX_WIDTH = 400;
+            const MAX_HEIGHT = 400;
+            let width = img.width;
+            let height = img.height;
+
+            if (width > height) {
+                if (width > MAX_WIDTH) {
+                    height *= MAX_WIDTH / width;
+                    width = MAX_WIDTH;
+                }
+            } else {
+                if (height > MAX_HEIGHT) {
+                    width *= MAX_HEIGHT / height;
+                    height = MAX_HEIGHT;
+                }
+            }
+            canvas.width = width;
+            canvas.height = height;
+            
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            
+            let base64String = canvas.toDataURL('image/jpeg', 0.5);
+            if (base64String.length > 49000) {
+                base64String = canvas.toDataURL('image/jpeg', 0.3);
+            }
+            
+            callback(base64String);
+        };
+        img.src = imgSrc;
+    }
+
+    function handleModalImage(input, previewId, urlId) {
+        const file = input.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                compressImage(e.target.result, function(compressedBase64) {
+                    document.getElementById(previewId).src = compressedBase64;
+                    document.getElementById(urlId).value = compressedBase64;
+                    document.getElementById(previewId).style.display = 'block';
+                    input.nextElementSibling.nextElementSibling.style.display = 'none';
+                });
+            }
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function initImageUploaders() {
+        const grid = document.getElementById('imagesGridContainer');
+        grid.innerHTML = '';
+        for(let i=1; i<=7; i++) {
+            const isMain = i === 1;
+            const containerClass = isMain ? "image-preview-container main-image-container" : "image-preview-container";
+            const textContent = isMain ? `<i class="ph ph-image-square"></i><p>Main Thumbnail (image_1)</p>` : `<i class="ph ph-plus"></i><p>Image ${i}</p>`;
+            
+            grid.innerHTML += `
+                <div class="${containerClass}" id="propImageContainer_${i}">
+                    <div class="image-preview-text" id="propImageText_${i}">
+                        ${textContent}
+                    </div>
+                    <img src="" id="propImagePreview_${i}" class="image-preview-img">
+                    <input type="file" id="propertyImageInput_${i}" accept="image/*" onchange="handleImageSelect(this, ${i})">
+                    <input type="hidden" id="propImageUrl_${i}">
+                    <button type="button" class="remove-img-btn" onclick="removeImage(${i})" style="display:none;" id="removeImgBtn_${i}"><i class="ph ph-x"></i></button>
+                </div>
+            `;
+        }
+    }
+
+    function handleImageSelect(input, index) {
+        const file = input.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                compressImage(e.target.result, function(compressedBase64) {
+                    document.getElementById('propImagePreview_' + index).src = compressedBase64;
+                    document.getElementById('propImageUrl_' + index).value = compressedBase64;
+                    document.getElementById('propImagePreview_' + index).style.display = 'block';
+                    document.getElementById('propImageText_' + index).style.display = 'none';
+                    document.getElementById('removeImgBtn_' + index).style.display = 'flex';
+                });
+            }
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function removeImage(index) {
+        document.getElementById('propImagePreview_' + index).style.display = 'none';
+        document.getElementById('propImagePreview_' + index).src = '';
+        document.getElementById('propImageUrl_' + index).value = '';
+        document.getElementById('propertyImageInput_' + index).value = '';
+        document.getElementById('propImageText_' + index).style.display = 'block';
+        document.getElementById('removeImgBtn_' + index).style.display = 'none';
+    }
+
+    function resetImagePreviews() {
+        for(let i=1; i<=7; i++) {
+            if(document.getElementById('propImageContainer_' + i)) {
+                removeImage(i);
+            }
+        }
+    }
+
+    async function saveProperty() {
+        const title = document.getElementById('propTitle').value;
+        const price = document.getElementById('propPrice').value;
+
+        if(!title || !price) {
+            showToast('Please fill out Title and Price in Basic Info', 'error');
+            switchTab('tab-basic');
+            return;
+        }
+
+        const id = document.getElementById('propId').value;
+        
+        const saveBtn = document.querySelector('button[onclick="saveProperty()"]');
+        const originalBtnText = saveBtn.innerHTML;
+        saveBtn.innerHTML = '<i class="ph ph-spinner ph-spin"></i> Saving ...';
+        saveBtn.disabled = true;
+        saveBtn.style.opacity = '0.7';
+        saveBtn.style.cursor = 'not-allowed';
+
+        const newPropertyObj = {
+            property_id: id ? String(id) : Date.now().toString(), 
+            title: title,
+            price: parseInt(price) || 0,
+            status: document.getElementById('propStatus').value,
+            construction_status: document.getElementById('propConstStatus').value,
+            property_type: document.getElementById('propType').value,
+            location: document.getElementById('propLocation').value || '',
+            prime_location: document.getElementById('propPrimeLoc').checked ? 'Yes' : 'No',
+            bedrooms: parseInt(document.getElementById('propBeds').value) || 0,
+            halls: parseInt(document.getElementById('propHalls').value) || 0,
+            kitchens: parseInt(document.getElementById('propKitchens').value) || 0,
+            area_sqft: parseInt(document.getElementById('propArea').value) || '',
+            year_built: parseInt(document.getElementById('propYear').value) || '',
+            description: document.getElementById('propDesc').value || '',
+            best_feature: document.getElementById('propFeature').value || '',
+            trending: document.getElementById('propTrending').checked ? 'Yes' : 'No',
+            amenities: document.getElementById('propAmenities').value || '',
+            image_1: document.getElementById('propImageUrl_1').value || '',
+            image_2: document.getElementById('propImageUrl_2').value || '',
+            image_3: document.getElementById('propImageUrl_3').value || '',
+            image_4: document.getElementById('propImageUrl_4').value || '',
+            image_5: document.getElementById('propImageUrl_5').value || '',
+            image_6: document.getElementById('propImageUrl_6').value || '',
+            image_7: document.getElementById('propImageUrl_7').value || ''
+        };
+
+        try {
+            const sheetUrl = GOOGLE_SHEETS_WEB_APP_URL.trim();
+            if (sheetUrl) {
+                await fetch(sheetUrl, {
+                    method: 'POST',
+                    mode: 'no-cors', 
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(newPropertyObj)
+                });
+            }
+
+            const data = getData();
+            if (id) {
+                const index = data.properties.findIndex(p => String(p.property_id) === String(id));
+                if (index > -1) {
+                    data.properties[index] = newPropertyObj;
+                    showToast('Property updated successfully');
+                }
+            } else {
+                data.properties.push(newPropertyObj);
+                showToast('Property added and saved!');
+            }
+
+            saveData(data);
+            renderProperties();
+            closeModal('propertyModal');
+
+        } catch (error) {
+            console.error('Detailed Error saving property:', error);
+            showToast('Error: ' + error.message, 'error');
+        } finally {
+            saveBtn.innerHTML = originalBtnText;
+            saveBtn.disabled = false;
+            saveBtn.style.opacity = '1';
+            saveBtn.style.cursor = 'pointer';
+        }
+    }
+
+    // --- SAVE LOCATIONS TO GOOGLE SHEETS ---
+    async function saveLocation() {
+        const name = document.getElementById('locName').value.trim();
+        const image = document.getElementById('locImageUrl').value || '';
+        const overlay = document.getElementById('locOverlay').value.trim();
+        const order = document.getElementById('locOrder').value;
+        const status = document.getElementById('locStatus').value;
+        const id = document.getElementById('locId').value;
+
+        if(!name || !image || !order || !status) {
+            return showToast('Location Name, Image, Display Order, and Status are required', 'error');
+        }
+        
+        const saveBtn = document.querySelector('#locationModal .btn-gold');
+        const originalBtnText = saveBtn.innerHTML;
+        saveBtn.innerHTML = '<i class="ph ph-spinner ph-spin"></i> Saving...';
+        saveBtn.disabled = true;
+        saveBtn.style.opacity = '0.7';
+        saveBtn.style.cursor = 'not-allowed';
+
+        const newLocObj = {
+            id: id ? String(id) : Date.now().toString(),
+            type: 'prime_location', 
+            name: name,
+            image_url: image,
+            overlay_text: overlay,
+            order: parseInt(order) || 1,
+            status: status
+        };
+
+        try {
+            const sheetUrl = GOOGLE_SHEETS_LOCATIONS_DEV_WEB_APP_URL.trim();
+            if (sheetUrl) {
+                await fetch(sheetUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(newLocObj)
+                });
+            } else {
+                console.warn('Location API URL is missing. Saving locally only.');
+            }
+
+            const data = getData();
+            if (!data.locations) data.locations = [];
+
+            if (id) {
+                const index = data.locations.findIndex(l => String(l.id) === String(id));
+                if (index > -1) {
+                    data.locations[index] = newLocObj;
+                    showToast('Location updated successfully');
+                } else {
+                    data.locations.push(newLocObj);
+                    showToast('Location added successfully');
+                }
+            } else {
+                data.locations.push(newLocObj);
+                showToast('Location added successfully');
+            }
+
+            saveData(data);
+            renderLocations();
+            closeModal('locationModal');
+
+        } catch (error) {
+            console.error('Detailed Error saving location:', error);
+            showToast('Error: ' + error.message, 'error');
+        } finally {
+            saveBtn.innerHTML = originalBtnText;
+            saveBtn.disabled = false;
+            saveBtn.style.opacity = '1';
+            saveBtn.style.cursor = 'pointer';
+        }
+    }
+
+    // --- SAVE DEVELOPERS TO GOOGLE SHEETS ---
+    async function saveDeveloper() {
+        const name = document.getElementById('devName').value.trim();
+        const image = document.getElementById('devImageUrl').value || '';
+        const overlay = document.getElementById('devOverlay').value.trim();
+        const order = document.getElementById('devOrder').value;
+        const status = document.getElementById('devStatus').value;
+        const id = document.getElementById('devId').value;
+
+        if(!name || !image || !order || !status) {
+            return showToast('Developer Name, Logo, Display Order, and Status are required', 'error');
+        }
+        
+        const saveBtn = document.querySelector('#developerModal .btn-gold');
+        const originalBtnText = saveBtn.innerHTML;
+        saveBtn.innerHTML = '<i class="ph ph-spinner ph-spin"></i> Saving...';
+        saveBtn.disabled = true;
+        saveBtn.style.opacity = '0.7';
+        saveBtn.style.cursor = 'not-allowed';
+
+        const newDevObj = {
+            id: id ? String(id) : Date.now().toString(),
+            type: 'developer',
+            name: name,
+            image_url: image,
+            overlay_text: overlay,
+            order: parseInt(order) || 1,
+            status: status
+        };
+
+        try {
+            const sheetUrl = GOOGLE_SHEETS_LOCATIONS_DEV_WEB_APP_URL.trim();
+            if (sheetUrl) {
+                await fetch(sheetUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(newDevObj)
+                });
+            } else {
+                console.warn('Developer API URL is missing. Saving locally only.');
+            }
+
+            const data = getData();
+            if (!data.developers) data.developers = [];
+
+            if (id) {
+                const index = data.developers.findIndex(d => String(d.id) === String(id));
+                if (index > -1) {
+                    data.developers[index] = newDevObj;
+                    showToast('Developer updated successfully');
+                } else {
+                    data.developers.push(newDevObj);
+                    showToast('Developer added successfully');
+                }
+            } else {
+                data.developers.push(newDevObj);
+                showToast('Developer added successfully');
+            }
+
+            newDevObj.image = image; 
+
+            saveData(data);
+            renderDevelopers();
+            closeModal('developerModal');
+
+        } catch (error) {
+            console.error('Detailed Error saving developer:', error);
+            showToast('Error: ' + error.message, 'error');
+        } finally {
+            saveBtn.innerHTML = originalBtnText;
+            saveBtn.disabled = false;
+            saveBtn.style.opacity = '1';
+            saveBtn.style.cursor = 'pointer';
+        }
+    }
+
+    // --- SAVE AGENTS TO GOOGLE SHEETS ---
+    async function saveAgent() {
+        const name = document.getElementById('agentName').value.trim();
+        const designation = document.getElementById('agentDesignation').value.trim();
+        const image = document.getElementById('agentImageUrl').value || '';
+        const order = document.getElementById('agentOrder').value;
+        const id = document.getElementById('agentId').value;
+
+        if(!name || !designation) {
+            return showToast('Agent Name and Designation are required', 'error');
+        }
+        
+        const saveBtn = document.querySelector('#agentModal .btn-gold');
+        const originalBtnText = saveBtn.innerHTML;
+        saveBtn.innerHTML = '<i class="ph ph-spinner ph-spin"></i> Saving...';
+        saveBtn.disabled = true;
+        saveBtn.style.opacity = '0.7';
+        saveBtn.style.cursor = 'not-allowed';
+
+        const newAgentObj = {
+            agent_id: id ? String(id) : 'AGT_' + Date.now().toString(),
+            name: name,
+            designation: designation,
+            image_url: image,
+            order: parseInt(order) || 1
+        };
+
+        try {
+            const sheetUrl = GOOGLE_SHEETS_AGENTS_WEB_APP_URL.trim();
+            if (sheetUrl) {
+                await fetch(sheetUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(newAgentObj)
+                });
+            } else {
+                console.warn('Agent API URL is missing. Saving locally only.');
+            }
+
+            const data = getData();
+            if (!data.agents) data.agents = [];
+
+            if (id) {
+                const index = data.agents.findIndex(a => String(a.agent_id || a.id) === String(id));
+                if (index > -1) {
+                    data.agents[index] = newAgentObj;
+                    showToast('Agent updated successfully');
+                } else {
+                    data.agents.push(newAgentObj);
+                    showToast('Agent added successfully');
+                }
+            } else {
+                data.agents.push(newAgentObj);
+                showToast('Agent added successfully');
+            }
+
+            saveData(data);
+            renderAgents();
+            closeModal('agentModal');
+
+        } catch (error) {
+            console.error('Detailed Error saving agent:', error);
+            showToast('Error: ' + error.message, 'error');
+        } finally {
+            saveBtn.innerHTML = originalBtnText;
+            saveBtn.disabled = false;
+            saveBtn.style.opacity = '1';
+            saveBtn.style.cursor = 'pointer';
+        }
+    }
+
+    // --- SAVE NEWS ---
+    async function saveNews() {
+        const title = document.getElementById('newsTitle').value.trim();
+        const shortDesc = document.getElementById('newsShortDesc').value.trim();
+        const fullArticle = document.getElementById('newsFullArticle').value.trim();
+        const image = document.getElementById('newsImageUrl').value || '';
+        const id = document.getElementById('newsId').value;
+
+        if(!title || !shortDesc || !fullArticle) {
+            return showToast('Title, Short Description, and Full Article are required', 'error');
+        }
+
+        const saveBtn = document.querySelector('#newsModal .btn-gold');
+        const originalBtnText = saveBtn.innerHTML;
+        saveBtn.innerHTML = '<i class="ph ph-spinner ph-spin"></i> Saving...';
+        saveBtn.disabled = true;
+        saveBtn.style.opacity = '0.7';
+        saveBtn.style.cursor = 'not-allowed';
+
+        const newNewsObj = {
+            news_id: id ? String(id) : Date.now().toString(),
+            news_title: title,
+            short_description: shortDesc,
+            full_article: fullArticle,
+            news_image: image
+        };
+
+        try {
+            const sheetUrl = GOOGLE_SHEETS_NEWS_WEB_APP_URL.trim() || GOOGLE_SHEETS_WEB_APP_URL.trim();
+            if (sheetUrl) {
+                await fetch(sheetUrl, {
+                    method: 'POST',
+                    mode: 'no-cors', 
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(newNewsObj)
+                });
+            }
+
+            const data = getData();
+            if (!data.news) data.news = []; 
+
+            if (id) {
+                const index = data.news.findIndex(n => String(n.news_id) === String(id));
+                if (index > -1) {
+                    data.news[index] = newNewsObj;
+                    showToast('Article updated successfully');
+                } else {
+                    data.news.push(newNewsObj);
+                    showToast('Article published and saved!');
+                }
+            } else {
+                data.news.push(newNewsObj);
+                showToast('Article published and saved!');
+            }
+
+            saveData(data);
+            renderNews();
+            closeModal('newsModal');
+
+        } catch (error) {
+            console.error('Detailed Error saving news:', error);
+            showToast('Error: ' + error.message, 'error'); 
+        } finally {
+            saveBtn.innerHTML = originalBtnText;
+            saveBtn.disabled = false;
+            saveBtn.style.opacity = '1';
+            saveBtn.style.cursor = 'pointer';
+        }
+    }
+
+    // --- SAVE REVIEWS DIRECTLY TO GOOGLE SHEETS ---
+    async function saveReview() {
+        const name = document.getElementById('revName').value.trim();
+        const role = document.getElementById('revRole').value.trim();
+        const rating = document.getElementById('revRating').value;
+        const text = document.getElementById('revText').value.trim();
+        const image = document.getElementById('revImageUrl').value || '';
+        const id = document.getElementById('revId').value;
+        const oldName = document.getElementById('oldRevName').value;
+
+        if(!name || !text || !role) {
+            return showToast('Customer Name, Category, and Review text are required', 'error');
+        }
+
+        const sheetUrl = GOOGLE_SHEETS_REVIEWS_WEB_APP_URL.trim();
+        if (!sheetUrl || sheetUrl === GOOGLE_SHEETS_WEB_APP_URL.trim()) {
+            return showToast('Error: Please set your Reviews API URL in the code first.', 'error');
+        }
+
+        const saveBtn = document.querySelector('#reviewModal .btn-gold');
+        const originalBtnText = saveBtn.innerHTML;
+        saveBtn.innerHTML = '<i class="ph ph-spinner ph-spin"></i> Saving...';
+        saveBtn.disabled = true;
+        saveBtn.style.opacity = '0.7';
+        saveBtn.style.cursor = 'not-allowed';
+
+        const newReviewObj = {
+            review_id: id ? String(id) : Date.now().toString(),
+            customer_name: name,
+            old_customer_name: oldName, 
+            category: role,
+            rating: rating,
+            review: text,
+            image_url: image
+        };
+
+        try {
+            await fetch(sheetUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(newReviewObj)
+            });
+
+            const data = getData();
+            if (!data.reviews) data.reviews = [];
+
+            if (id) {
+                const index = data.reviews.findIndex(r => String(r.review_id || r.id) === String(id));
+                if (index > -1) {
+                    data.reviews[index] = newReviewObj;
+                    showToast('Review updated successfully');
+                } else {
+                    data.reviews.push(newReviewObj);
+                    showToast('Review added and saved!');
+                }
+            } else {
+                data.reviews.push(newReviewObj);
+                showToast('Review added and saved!');
+            }
+
+            saveData(data);
+            renderReviews();
+            closeModal('reviewModal');
+
+        } catch (error) {
+            console.error('Detailed Error saving review:', error);
+            showToast('Error: ' + error.message, 'error');
+        } finally {
+            saveBtn.innerHTML = originalBtnText;
+            saveBtn.disabled = false;
+            saveBtn.style.opacity = '1';
+            saveBtn.style.cursor = 'pointer';
+        }
+    }
+
+    function editProperty(id) {
+        const data = getData();
+        const prop = data.properties.find(p => String(p.property_id) === String(id));
+        if(!prop) return;
+
+        document.getElementById('propertyModalTitle').innerText = 'Edit Property';
+        document.getElementById('propId').value = prop.property_id;
+        
+        document.getElementById('propTitle').value = prop.title || '';
+        document.getElementById('propPrice').value = prop.price || '';
+        document.getElementById('propDesc').value = prop.description || '';
+        document.getElementById('propFeature').value = prop.best_feature || '';
+        
+        document.getElementById('propType').value = prop.property_type || 'Villa';
+        document.getElementById('propStatus').value = prop.status || 'Available';
+        document.getElementById('propConstStatus').value = prop.construction_status || 'Ready';
+        document.getElementById('propLocation').value = prop.location || '';
+        document.getElementById('propPrimeLoc').checked = (prop.prime_location === 'Yes');
+        document.getElementById('propTrending').checked = (prop.trending === 'Yes');
+        
+        document.getElementById('propBeds').value = prop.bedrooms || 0;
+        document.getElementById('propHalls').value = prop.halls || 1;
+        document.getElementById('propKitchens').value = prop.kitchens || 1;
+        document.getElementById('propArea').value = prop.area_sqft || '';
+        document.getElementById('propYear').value = prop.year_built || '';
+        document.getElementById('propAmenities').value = prop.amenities || '';
+        
+        for(let i=1; i<=7; i++) {
+            const imgUrl = prop[`image_${i}`];
+            if(imgUrl) {
+                document.getElementById(`propImageUrl_${i}`).value = imgUrl;
+                document.getElementById(`propImagePreview_${i}`).src = imgUrl;
+                document.getElementById(`propImagePreview_${i}`).style.display = 'block';
+                document.getElementById(`propImageText_${i}`).style.display = 'none';
+                document.getElementById(`removeImgBtn_${i}`).style.display = 'flex';
+            } else {
+                removeImage(i);
+            }
+        }
+        
+        switchTab('tab-basic');
+        openModal('propertyModal');
+    }
+
+    function editNews(id) {
+        const data = getData();
+        const article = data.news.find(n => String(n.news_id) === String(id));
+        if(!article) return;
+
+        document.getElementById('newsModalTitle').innerText = 'Edit Article';
+        document.getElementById('newsId').value = article.news_id;
+        document.getElementById('newsTitle').value = article.news_title || '';
+        document.getElementById('newsShortDesc').value = article.short_description || '';
+        document.getElementById('newsFullArticle').value = article.full_article || '';
+        
+        if (article.news_image) {
+            document.getElementById('newsImageUrl').value = article.news_image;
+            document.getElementById('newsImagePreview').src = article.news_image;
+            document.getElementById('newsImagePreview').style.display = 'block';
+            
+            const previewText = document.querySelector('#newsModal .image-preview-text');
+            if(previewText) previewText.style.display = 'none';
+        }
+        
+        openModal('newsModal');
+    }
+
+    // --- EDIT LOCATION ---
+    function editLocation(id) {
+        const data = getData();
+        const loc = data.locations.find(l => String(l.id) === String(id));
+        if(!loc) return;
+
+        document.getElementById('locationModalTitle').innerText = 'Edit Location';
+        document.getElementById('locId').value = loc.id || loc.ID || '';
+        document.getElementById('locName').value = loc.name || loc.Name || '';
+        document.getElementById('locOverlay').value = loc.overlay_text || loc['Overlay Text'] || '';
+        document.getElementById('locOrder').value = loc.order || loc.Order || '1';
+        document.getElementById('locStatus').value = loc.status || loc.Status || 'Active';
+        
+        const rawImg = loc.image_url || loc['Image URL'] || loc.imageurl || loc.image || '';
+        const lImg = extractUrl(rawImg);
+        if (lImg) {
+            document.getElementById('locImageUrl').value = lImg;
+            document.getElementById('locImagePreview').src = lImg;
+            document.getElementById('locImagePreview').style.display = 'block';
+            const previewText = document.querySelector('#locationModal .image-preview-text');
+            if(previewText) previewText.style.display = 'none';
+        }
+        
+        openModal('locationModal');
+    }
+
+    // --- EDIT DEVELOPER ---
+    function editDeveloper(id) {
+        const data = getData();
+        const dev = data.developers.find(d => String(d.id) === String(id));
+        if(!dev) return;
+
+        document.getElementById('developerModalTitle').innerText = 'Edit Developer';
+        document.getElementById('devId').value = dev.id || dev.ID || '';
+        document.getElementById('devName').value = dev.name || dev.Name || '';
+        document.getElementById('devOverlay').value = dev.overlay_text || dev['Overlay Text'] || '';
+        document.getElementById('devOrder').value = dev.order || dev.Order || '1';
+        document.getElementById('devStatus').value = dev.status || dev.Status || 'Active';
+        
+        const rawImg = dev.image_url || dev['Image URL'] || dev.imageurl || dev.image || '';
+        const dImg = extractUrl(rawImg);
+        if (dImg) {
+            document.getElementById('devImageUrl').value = dImg;
+            document.getElementById('devImagePreview').src = dImg;
+            document.getElementById('devImagePreview').style.display = 'block';
+            const previewText = document.querySelector('#developerModal .image-preview-text');
+            if(previewText) previewText.style.display = 'none';
+        }
+        
+        openModal('developerModal');
+    }
+
+    // --- EDIT AGENT ---
+    function editAgent(id) {
+        const data = getData();
+        const agent = data.agents.find(a => String(a.agent_id || a.id) === String(id));
+        if(!agent) return;
+
+        document.getElementById('agentModalTitle').innerText = 'Edit Agent';
+        document.getElementById('agentId').value = agent.agent_id || agent.id || '';
+        document.getElementById('agentName').value = agent.name || agent.Name || '';
+        document.getElementById('agentDesignation').value = agent.designation || agent.Designation || '';
+        document.getElementById('agentOrder').value = agent.order || agent.Order || '1';
+        
+        const rawImg = agent.image_url || agent.imageurl || agent.image || '';
+        const aImg = extractUrl(rawImg);
+        if (aImg) {
+            document.getElementById('agentImageUrl').value = aImg;
+            document.getElementById('agentImagePreview').src = aImg;
+            document.getElementById('agentImagePreview').style.display = 'block';
+            const previewText = document.querySelector('#agentModal .image-preview-text');
+            if(previewText) previewText.style.display = 'none';
+        }
+        
+        openModal('agentModal');
+    }
+
+    function editReview(id) {
+        const data = getData();
+        const rev = data.reviews.find(r => String(r.review_id || r.id) === String(id));
+        if(!rev) return;
+
+        document.getElementById('reviewModalTitle').innerText = 'Edit Client Review';
+        document.getElementById('revId').value = rev.review_id || rev.id;
+        
+        document.getElementById('oldRevName').value = rev.customer_name || rev['Customer Name'] || rev.name || '';
+        
+        document.getElementById('revName').value = rev.customer_name || rev['Customer Name'] || rev.name || '';
+        document.getElementById('revRole').value = rev.category || rev['Category'] || rev.role || '';
+        document.getElementById('revRating').value = rev.rating || rev['Rating'] || '5';
+        document.getElementById('revText').value = rev.review || rev['Review'] || rev.text || '';
+        
+        const rImg = rev.image_url || rev['Image URL'] || rev.imageurl || rev.image;
+        if (rImg) {
+            document.getElementById('revImageUrl').value = rImg;
+            document.getElementById('revImagePreview').src = rImg;
+            document.getElementById('revImagePreview').style.display = 'block';
+            const previewText = document.querySelector('#reviewModal .image-preview-text');
+            if(previewText) previewText.style.display = 'none';
+        }
+        
+        openModal('reviewModal');
+    }
+
+    async function deleteProperty(id, btn) {
+        if(confirm('Are you sure you want to delete this property?')) {
+            const originalHtml = btn.innerHTML;
+            btn.innerHTML = '<i class="ph ph-spinner ph-spin"></i>';
+            btn.style.pointerEvents = 'none';
+
+            try {
+                const sheetUrl = GOOGLE_SHEETS_WEB_APP_URL.trim();
+                if (sheetUrl) {
+                    await fetch(sheetUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'delete', property_id: String(id) })
+                    });
+                }
+
+                const data = getData();
+                data.properties = data.properties.filter(p => String(p.property_id) !== String(id));
+                saveData(data);
+                renderProperties();
+                showToast('Property deleted successfully', 'success');
+
+            } catch (error) {
+                console.error('Detailed Error deleting property:', error);
+                showToast('Error: ' + error.message, 'error');
+                btn.innerHTML = originalHtml;
+                btn.style.pointerEvents = 'auto';
+            }
+        }
+    }
+
+    // --- DELETE LOCATION ---
+    async function deleteLocation(id, btn) {
+        if(confirm('Are you sure you want to delete this location?')) {
+            const originalHtml = btn.innerHTML;
+            btn.innerHTML = '<i class="ph ph-spinner ph-spin"></i> Delete';
+            btn.style.pointerEvents = 'none';
+
+            try {
+                const sheetUrl = GOOGLE_SHEETS_LOCATIONS_DEV_WEB_APP_URL.trim();
+                if (sheetUrl) {
+                    await fetch(sheetUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'delete', id: String(id), type: 'location' })
+                    });
+                }
+
+                const data = getData();
+                data.locations = data.locations.filter(l => String(l.id || l.ID) !== String(id));
+                saveData(data);
+                renderLocations();
+                showToast('Location deleted', 'success');
+
+            } catch (error) {
+                console.error('Detailed Error deleting location:', error);
+                showToast('Error: ' + error.message, 'error');
+                btn.innerHTML = originalHtml;
+                btn.style.pointerEvents = 'auto';
+            }
+        }
+    }
+
+    // --- DELETE DEVELOPER ---
+    async function deleteDeveloper(id, btn) {
+        if(confirm('Are you sure you want to delete this developer?')) {
+            const originalHtml = btn.innerHTML;
+            btn.innerHTML = '<i class="ph ph-spinner ph-spin"></i> Delete';
+            btn.style.pointerEvents = 'none';
+
+            try {
+                const sheetUrl = GOOGLE_SHEETS_LOCATIONS_DEV_WEB_APP_URL.trim();
+                if (sheetUrl) {
+                    await fetch(sheetUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'delete', id: String(id), type: 'developer' })
+                    });
+                }
+
+                const data = getData();
+                data.developers = data.developers.filter(d => String(d.id || d.ID) !== String(id));
+                saveData(data);
+                renderDevelopers();
+                showToast('Developer deleted', 'success');
+
+            } catch (error) {
+                console.error('Detailed Error deleting developer:', error);
+                showToast('Error: ' + error.message, 'error');
+                btn.innerHTML = originalHtml;
+                btn.style.pointerEvents = 'auto';
+            }
+        }
+    }
+
+    // --- DELETE AGENT ---
+    async function deleteAgent(id, btn) {
+        if(confirm('Are you sure you want to delete this agent?')) {
+            const originalHtml = btn.innerHTML;
+            btn.innerHTML = '<i class="ph ph-spinner ph-spin"></i> Delete';
+            btn.style.pointerEvents = 'none';
+
+            try {
+                const sheetUrl = GOOGLE_SHEETS_AGENTS_WEB_APP_URL.trim();
+                if (sheetUrl) {
+                    await fetch(sheetUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'delete', agent_id: String(id) })
+                    });
+                }
+
+                const data = getData();
+                data.agents = data.agents.filter(a => String(a.agent_id || a.id) !== String(id));
+                saveData(data);
+                renderAgents();
+                showToast('Agent deleted', 'success');
+
+            } catch (error) {
+                console.error('Error deleting agent:', error);
+                showToast('Error: ' + error.message, 'error');
+                btn.innerHTML = originalHtml;
+                btn.style.pointerEvents = 'auto';
+            }
+        }
+    }
+
+    async function deleteNews(id, btn) {
+        if(confirm('Are you sure you want to delete this article?')) {
+            const originalHtml = btn.innerHTML;
+            btn.innerHTML = '<i class="ph ph-spinner ph-spin"></i>';
+            btn.style.pointerEvents = 'none';
+
+            try {
+                const sheetUrl = GOOGLE_SHEETS_NEWS_WEB_APP_URL.trim() || GOOGLE_SHEETS_WEB_APP_URL.trim();
+                
+                if (sheetUrl) {
+                    await fetch(sheetUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'delete', news_id: String(id) })
+                    });
+                }
+
+                const data = getData();
+                data.news = data.news.filter(n => String(n.news_id) !== String(id));
+                saveData(data);
+                renderNews();
+                showToast('Article deleted successfully', 'success');
+
+            } catch (error) {
+                console.error('Detailed Error deleting news:', error);
+                showToast('Error: ' + error.message, 'error');
+                btn.innerHTML = originalHtml;
+                btn.style.pointerEvents = 'auto';
+            }
+        }
+    }
+
+    async function deleteReview(id, btn) {
+        if(confirm('Are you sure you want to delete this review?')) {
+            const sheetUrl = GOOGLE_SHEETS_REVIEWS_WEB_APP_URL.trim();
+            if (!sheetUrl || sheetUrl === GOOGLE_SHEETS_WEB_APP_URL.trim()) {
+                return showToast('Error: Please set your Reviews API URL in the code first.', 'error');
+            }
+
+            const originalHtml = btn.innerHTML;
+            btn.innerHTML = '<i class="ph ph-spinner ph-spin"></i>';
+            btn.style.pointerEvents = 'none';
+
+            try {
+                const data = getData();
+                const revToDelete = data.reviews.find(r => String(r.review_id || r.id) === String(id));
+                const cName = revToDelete ? (revToDelete.customer_name || revToDelete['Customer Name'] || revToDelete.name) : "";
+
+                await fetch(sheetUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'delete', review_id: String(id), customer_name: cName })
+                });
+
+                data.reviews = data.reviews.filter(r => String(r.review_id || r.id) !== String(id));
+                saveData(data);
+                renderReviews();
+                showToast('Review deleted successfully', 'success');
+
+            } catch (error) {
+                console.error('Detailed Error deleting review:', error);
+                showToast('Error: ' + error.message, 'error');
+                btn.innerHTML = originalHtml;
+                btn.style.pointerEvents = 'auto';
+            }
+        }
+    }
+
+    // --- DELETE LEAD WITH API FALLBACK ---
+    async function deleteLead(id, email, name, btn) {
+        if(confirm('Are you sure you want to delete this lead?')) {
+            const sheetUrl = GOOGLE_SHEETS_LEADS_WEB_APP_URL.trim();
+            const originalHtml = btn ? btn.innerHTML : 'Delete';
+            if(btn) {
+                btn.innerHTML = '<i class="ph ph-spinner ph-spin"></i>';
+                btn.style.pointerEvents = 'none';
+            }
+
+            try {
+                if (sheetUrl) {
+                    await fetch(sheetUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'delete', id: String(id), email: String(email), name: String(name) })
+                    });
+                }
+                
+                const data = getData();
+                data.leads = data.leads.filter(l => {
+                    const checkId = String(l.id || l.ID || l.timestamp || l.Timestamp || l.date || l.Date || l._internal_id);
+                    if (checkId !== "undefined" && checkId === String(id)) return false;
+                    
+                    // ONLY fallback if email/name are valid strings to prevent mass-deleting empty leads
+                    if (String(email) !== '-' && String(name) !== 'Unknown') {
+                        const checkEmail = String(l.email || l.Email || '-');
+                        const checkName = String(l.name || l.Name || l.full_name || l.customer_name || 'Unknown');
+                        if (checkEmail === String(email) && checkName === String(name)) return false;
+                    }
+                    
+                    return true;
+                });
+                
+                saveData(data);
+                renderLeads();
+                showToast('Lead deleted successfully', 'success');
+            } catch (error) {
+                console.error('Detailed Error deleting lead:', error);
+                showToast('Error deleting lead', 'error');
+                if(btn) {
+                    btn.innerHTML = originalHtml;
+                    btn.style.pointerEvents = 'auto';
+                }
+            }
+        }
+    }
+
+    // --- INITIALIZATION ---
+    window.onload = () => {
+        initStorage();
+        initImageUploaders(); 
+        
+        document.querySelectorAll('.pill-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                if (this.classList.contains('active')) {
+                    this.classList.remove('active'); 
+                } else {
+                    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active'); 
+                }
+                renderProperties();
+            });
+        });
+
+        updateDashboardStats();
+        
+        // Fetch all data from live APIs
+        fetchPropertiesFromSheets();
+        fetchNewsFromSheets();
+        fetchReviewsFromSheets();
+        fetchLocationsAndDevelopersFromSheets();
+        fetchLeadsFromSheets();
+        fetchAgentsFromSheets(); // Fetch live agents
+        
+    };
+
+</script>
+</body>
+</html>
