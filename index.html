@@ -530,15 +530,19 @@
         select.form-control { appearance: none; background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23666666%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E"); background-repeat: no-repeat; background-position: right 16px top 50%; background-size: 12px auto; }
         
         .image-preview-container {
-            width: 100%; height: 150px; border: 2px dashed var(--border-color);
-            border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center;
-            overflow: hidden; position: relative; cursor: pointer; transition: var(--transition);
+            width: 100%; height: 150px; border: 2px dashed var(--border-color); background: var(--bg-color);
+            border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center;
+            overflow: hidden; position: relative; cursor: pointer; transition: all 0.3s ease;
         }
-        .image-preview-container:hover { border-color: var(--gold); }
-        .image-preview-img { width: 100%; height: 100%; object-fit: cover; display: none; }
-        .image-preview-text { color: var(--text-muted); text-align: center; }
-        .image-preview-text i { font-size: 2rem; margin-bottom: 8px; color: var(--gold); }
-        #propertyImageInput { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+        .image-preview-container:hover { border-color: var(--gold); background: var(--gold-light); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .image-preview-img { width: 100%; height: 100%; object-fit: cover; display: none; position: relative; z-index: 2; }
+        .image-preview-text { color: var(--text-muted); text-align: center; pointer-events: none; display: flex; flex-direction: column; align-items: center; padding: 10px; }
+        .image-preview-text i { font-size: 2.2rem; margin-bottom: 8px; color: var(--gold); opacity: 0.8; transition: var(--transition); }
+        .image-preview-container:hover .image-preview-text i { opacity: 1; transform: scale(1.1); }
+        .image-preview-text p { font-size: 0.85rem; font-weight: 500; margin: 0; }
+        
+        /* This universally hides all file inputs but keeps them perfectly clickable over the container */
+        .image-preview-container input[type="file"] { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 10; }
 
         /* === PROPERTY FILTERS & TABS === */
         .filters-bar { display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; }
@@ -560,8 +564,8 @@
         
         .images-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; }
         .main-image-container { grid-column: 1 / -1; height: 180px; }
-        .remove-img-btn { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.6); color: white; border: none; border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10; font-size: 1.2rem; transition: var(--transition); }
-        .remove-img-btn:hover { background: #ef4444; }
+        .remove-img-btn { position: absolute; top: 8px; right: 8px; background: rgba(239, 68, 68, 0.9); color: white; border: none; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 20; font-size: 1.2rem; transition: var(--transition); box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .remove-img-btn:hover { background: #dc2626; transform: scale(1.1); }
 
         .toggle-wrapper { display: flex; align-items: center; gap: 10px; }
         .toggle-switch { position: relative; display: inline-block; width: 44px; height: 24px; }
@@ -634,9 +638,6 @@
             <li class="nav-item" data-target="agents">
                 <i class="ph ph-user-list"></i><span class="nav-text">Our Agents</span>
             </li>
-            <li class="nav-item" data-target="settings">
-                <i class="ph ph-gear"></i><span class="nav-text">Settings</span>
-            </li>
         </ul>
     </aside>
 
@@ -645,22 +646,9 @@
         <header class="header">
             <div class="header-left">
                 <button class="menu-toggle" id="menuToggle"><i class="ph ph-list"></i></button>
-                <div class="search-bar">
-                    <i class="ph ph-magnifying-glass text-muted"></i>
-                    <input type="text" placeholder="Search properties, leads...">
-                </div>
             </div>
             <div class="header-right">
                 <button class="icon-btn" id="themeToggle" title="Toggle Dark Mode"><i class="ph ph-moon"></i></button>
-                <button class="icon-btn"><i class="ph ph-bell"></i></button>
-                <div class="profile-menu">
-                    <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=100&q=80" alt="Admin" class="profile-img">
-                    <div class="profile-info">
-                        <span class="profile-name">Tariq Al-Fayed</span>
-                        <span class="profile-role">Super Admin</span>
-                    </div>
-                    <i class="ph ph-caret-down"></i>
-                </div>
             </div>
         </header>
 
@@ -838,46 +826,6 @@
                 </div>
                 <div class="card-grid" id="agents-grid">
                     <!-- Populated by JS -->
-                </div>
-            </section>
-
-            <section id="settings" class="page-section">
-                <div class="page-header">
-                    <h1 class="page-title">System Settings</h1>
-                    <button class="btn btn-gold">Save Changes</button>
-                </div>
-                <div class="dashboard-grid">
-                    <div class="card">
-                        <h2 style="font-size: 1.2rem; margin-bottom: 20px;">General Information</h2>
-                        <div class="form-group">
-                            <label class="form-label">Website Name</label>
-                            <input type="text" class="form-control" value="Aura Luxury Real Estate">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Contact Email</label>
-                            <input type="email" class="form-control" value="contact@aurarealestate.ae">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Contact Phone</label>
-                            <input type="text" class="form-control" value="+971 4 123 4567">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Office Address</label>
-                            <textarea class="form-control">Boulevard Plaza Tower 1, Downtown Dubai, UAE</textarea>
-                        </div>
-                    </div>
-                    <div class="card">
-                        <h2 style="font-size: 1.2rem; margin-bottom: 20px;">Branding</h2>
-                        <div class="form-group">
-                            <label class="form-label">Logo Upload</label>
-                            <div class="image-preview-container">
-                                <div class="image-preview-text">
-                                    <i class="ph ph-upload-simple"></i>
-                                    <p>Click to update logo</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </section>
 
@@ -1242,7 +1190,7 @@
 
 <script>
     // --- API CONFIGURATION ---
-    const GOOGLE_SHEETS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxJTLLcWT5MoMm2QAJ8KTO1lipcDCLgC-xbPDgJGJUBxaQifGR98q5RGv2PZDZVpCwqnQ/exec';
+    const GOOGLE_SHEETS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwSHnuaL7yvapAhLnPi0_ASfZCeE-s2VVnhNUJi7XpN2BIQh7WnjyOQ_zokSqIXkwbvsQ/exec';
     const GOOGLE_SHEETS_NEWS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw2SLy3mrTcAVMNoFXuD6--Zl4SwyS7Ed5KoIFHkijJPsEjrII1X3ekrrl2YHDq9WSi4Q/exec';
     const GOOGLE_SHEETS_REVIEWS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbx7izjTdj_EQak-BLF5CTxiDOoJcHphifrdZ0H30cOQSD-SATx4B0eneLeQrDx22OQr/exec';
     const GOOGLE_SHEETS_LOCATIONS_DEV_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyk-PZK2LtWMbg9WtSWYdQEmzASkeLLZvu4Hr2xbW8CNc3jFar1IxCTGuGdXjvVmby5/exec';
@@ -1681,32 +1629,56 @@
             const title = prop.title || '';
             if(fSearch && !title.toLowerCase().includes(fSearch)) return false;
             
+            // SMART FILTERING: Case-insensitive and matches plurals/variations
             if (fCategory && fValue) {
-                if (fCategory === 'const' && prop.construction_status !== fValue) return false;
-                if (fCategory === 'type' && prop.property_type !== fValue) return false;
+                const searchVal = fValue.toLowerCase();
+                
+                if (fCategory === 'const') {
+                    const constStatus = String(prop.construction_status || '').toLowerCase();
+                    if (!constStatus.includes(searchVal)) return false;
+                }
+                
+                if (fCategory === 'type') {
+                    const propType = String(prop.property_type || prop.type || prop['Property Type'] || '').toLowerCase();
+                    if (!propType.includes(searchVal)) return false;
+                }
             }
             
             return true;
         });
         
         filtered.reverse().forEach(prop => {
-            const safeStatus = prop.status || 'Available';
-            const safeConstStatus = prop.construction_status || 'Off-plan';
-            const statusClass = safeStatus === 'Available' ? 'status-ready' : 'status-sold';
-            const constClass = safeConstStatus === 'Ready' ? 'status-ready' : 'status-offplan';
-            const trendingBadge = prop.trending === 'Yes' ? '<span style="color:var(--gold)"><i class="ph-fill ph-fire"></i></span>' : '-';
+            // Highly robust status class mapping
+            let safeStatus = String(prop.status || 'Available').trim();
+            let safeConstStatus = String(prop.construction_status || 'Ready').trim();
+            
+            let statusClass = safeStatus.toLowerCase().includes('sold') ? 'status-sold' : 'status-ready';
+            if(safeStatus.toLowerCase().includes('sale')) statusClass = 'status-offplan';
+            let constClass = safeConstStatus.toLowerCase().includes('ready') ? 'status-ready' : 'status-offplan';
+            
+            const trendingBadge = String(prop.trending).toLowerCase() === 'yes' ? '<span style="color:var(--gold)"><i class="ph-fill ph-fire"></i></span>' : '-';
+
+            // Robust price handling to cure "AEDNaN" issue
+            const rawPrice = prop.price || 0;
+            const cleanPrice = String(rawPrice).replace(/[^0-9]/g, '');
+            const priceNum = parseInt(cleanPrice);
+            const displayPrice = isNaN(priceNum) || priceNum === 0 ? 'POA' : formatCurrency(priceNum);
+
+            const pBeds = prop.bedrooms || prop.Bedrooms || '-';
+            const pArea = prop.area_sqft || prop['Area (sqft)'] || '-';
+            const pType = prop.property_type || prop.type || prop['Property Type'] || '-';
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td class="td-image"><img src="${prop.image_1 || 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=400&q=80'}" alt="${prop.title || 'Property'}"></td>
                 <td><strong>${prop.title || '-'}</strong></td>
                 <td>${prop.location || '-'}</td>
-                <td>${formatCurrency(prop.price || 0)}</td>
-                <td>${prop.property_type || prop.type || '-'}</td>
+                <td>${displayPrice}</td>
+                <td>${pType}</td>
                 <td><span class="status-badge ${statusClass}">${safeStatus}</span></td>
                 <td><span class="status-badge ${constClass}">${safeConstStatus}</span></td>
-                <td>${prop.bedrooms !== undefined && prop.bedrooms !== '' ? prop.bedrooms : '-'} <i class="ph ph-bed text-muted"></i></td>
-                <td>${prop.area_sqft || '-'}</td>
+                <td>${pBeds !== '-' ? pBeds + ' <i class="ph ph-bed text-muted"></i>' : '-'}</td>
+                <td>${pArea}</td>
                 <td>${trendingBadge}</td>
                 <td>
                     <div class="action-btns">
@@ -2002,7 +1974,8 @@
                     document.getElementById(previewId).src = compressedBase64;
                     document.getElementById(urlId).value = compressedBase64;
                     document.getElementById(previewId).style.display = 'block';
-                    input.nextElementSibling.nextElementSibling.style.display = 'none';
+                    // Hide the upload text/icon
+                    input.parentElement.querySelector('.image-preview-text').style.display = 'none';
                 });
             }
             reader.readAsDataURL(file);
@@ -2015,7 +1988,7 @@
         for(let i=1; i<=7; i++) {
             const isMain = i === 1;
             const containerClass = isMain ? "image-preview-container main-image-container" : "image-preview-container";
-            const textContent = isMain ? `<i class="ph ph-image-square"></i><p>Main Thumbnail (image_1)</p>` : `<i class="ph ph-plus"></i><p>Image ${i}</p>`;
+            const textContent = isMain ? `<i class="ph ph-image-square"></i><p>Upload Main Thumbnail</p>` : `<i class="ph ph-plus"></i><p>Add Image ${i}</p>`;
             
             grid.innerHTML += `
                 <div class="${containerClass}" id="propImageContainer_${i}">
@@ -2025,7 +1998,7 @@
                     <img src="" id="propImagePreview_${i}" class="image-preview-img">
                     <input type="file" id="propertyImageInput_${i}" accept="image/*" onchange="handleImageSelect(this, ${i})">
                     <input type="hidden" id="propImageUrl_${i}">
-                    <button type="button" class="remove-img-btn" onclick="removeImage(${i})" style="display:none;" id="removeImgBtn_${i}"><i class="ph ph-x"></i></button>
+                    <button type="button" class="remove-img-btn" onclick="removeImage(${i})" style="display:none;" id="removeImgBtn_${i}"><i class="ph ph-trash"></i></button>
                 </div>
             `;
         }
